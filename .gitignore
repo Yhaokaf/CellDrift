@@ -1,0 +1,27 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+
+# Large datasets, model checkpoints, and scratch outputs
+data/
+outputs/
+*.h5ad
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.parquet
+*.csv
+*.log
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

@@ -12,13 +12,17 @@ venv/
 # Large datasets, model checkpoints, and scratch outputs
 data/
 outputs/
+_cache/
 *.h5ad
 *.pt
 *.pth
 *.ckpt
+*.msgpack
+*.npz
 *.pkl
 *.parquet
 *.csv
+!results/baselines/summary_*.csv
 *.log
 
 # OS / IDE

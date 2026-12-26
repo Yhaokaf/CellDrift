@@ -95,14 +95,36 @@ def load_dataset_and_drugs(
     unique_drugs, d2i = build_drug_vocab(adata.obs[perturbation_key].values)
 
     obs_pairs = adata.obs[[perturbation_key, smiles_key]].drop_duplicates(subset=[perturbation_key])
-    name_to_canon = {
-        str(row[perturbation_key]): canonicalize_smiles(row[smiles_key])
+    name_to_raw = {
+        str(row[perturbation_key]): str(row[smiles_key])
         for _, row in obs_pairs.iterrows()
     }
-    canon_smiles = [name_to_canon[d] for d in unique_drugs]
+    name_to_canon = {
+        d: canonicalize_smiles(raw_s)
+        for d, raw_s in name_to_raw.items()
+    }
 
     emb_df = pd.read_parquet(drug_parquet_path)
-    drug_emb = torch.tensor(emb_df.loc[canon_smiles].values, dtype=torch.float32)
+    idx_set = set(emb_df.index)
+    resolved_keys: List[str] = []
+    missing_pos: List[Tuple[int, str]] = []
+    for i, d in enumerate(unique_drugs):
+        c_s = name_to_canon[d]
+        r_s = name_to_raw[d]
+        if c_s in idx_set:
+            resolved_keys.append(c_s)
+        elif r_s in idx_set:
+            resolved_keys.append(r_s)
+        else:
+            resolved_keys.append(c_s)
+            missing_pos.append((i, c_s))
+    if missing_pos:
+        parq_canon = {canonicalize_smiles(str(k)): k for k in emb_df.index}
+        for i, c_s in missing_pos:
+            if c_s in parq_canon:
+                resolved_keys[i] = parq_canon[c_s]
+
+    drug_emb = torch.tensor(emb_df.loc[resolved_keys].values, dtype=torch.float32)
     print(
         "Loaded %s (cells=%d, genes=%d, drugs=%d) in %.1fs"
         % (h5ad_path, adata.shape[0], adata.shape[1], len(unique_drugs), time.time() - t0),

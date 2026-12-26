@@ -55,6 +55,27 @@ All `CellDrift` runs remove **100% of OOD cell-type control cells** from `train`
 | | Naive Additive | Yes | 0.9785 | 0.7423 | **0.0140** | 0.3386 | **1.03** | **0.114** | 0.96 |
 | | **CellDrift (3-seed)** | **Yes** | 0.9766 | **0.7461** | 0.0176 | **`0.3974 ± 0.0065`** | `1.07 ± 0.00` | 0.124 | 0.60 |
 
+#### Unified Comparison Against 6 Official Baselines (3-Split Macro Average, Strict Zero-Shot)
+
+All 6 baselines (`CellFlow`, `CellOT`, `CRISP`, `ChemCPA`, `scDFM`, `Squidiff`) run their official unmodified upstream models under the exact same strict zero-shot filtering and unified evaluator (`scripts/baseline/`). Bold marks the best among the 7 learned models. See [`results/baselines/full_benchmark_report.md`](results/baselines/full_benchmark_report.md) for all per-split, per-cell-type (`Myeloid`/`B`/`NK`/`CD4+`/`CD8+`/`Treg`), Q1–Q4 specificity, and `Sp`/Top-100 breakdowns.
+
+| Dataset (3-Split Avg) | Method | R² ↑ | R²_de50 ↑ | PCC_de50 ↑ | MSE_de ↓ | PrΔ_de50 ↑ | Energy ↓ | SC Var (≈1) | Up25 PrΔ ↑ / MSE ↓ | Bal50 PrΔ ↑ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **NeurIPS 2023 PBMC** | **CellDrift (Ours)** | **0.9540** | **0.5288** | 0.6506 | **0.4562** | 0.5584 | **1.777** | **0.91** | **0.1810** / **1.2399** | **0.6238** |
+| | CellFlow (scGPT) | 0.9457 | 0.5047 | **0.6632** | 0.6035 | 0.6062 | 2.318 | 0.12 | 0.0535 / 1.8403 | 0.5903 |
+| | CellOT | 0.9300 | 0.5148 | 0.6421 | 0.4912 | **0.6315** | 2.249 | 0.10 | 0.0996 / 1.7416 | 0.5930 |
+| | CRISP (Strict) | 0.8702 | 0.5007 | 0.6194 | 0.4914 | 0.5727 | 2.990 | 0.03 | 0.1227 / 2.0473 | 0.5253 |
+| | ChemCPA | 0.9311 | 0.4609 | 0.6614 | 0.8098 | 0.4576 | 3.351 | 0.07 | -0.0094 / 2.1389 | 0.4295 |
+| | scDFM (PCA) | 0.9095 | 0.4453 | 0.6415 | 0.8511 | 0.4201 | 2.634 | 0.13 | -0.0281 / 2.6715 | 0.4072 |
+| | Squidiff (DDIM-25) | 0.8857 | 0.4447 | 0.6512 | 0.7645 | 0.3123 | 3.549 | 0.05 | 0.0166 / 2.1213 | 0.3149 |
+| **SciPlex3** | **CellDrift (Ours)** | **0.9685** | **0.5219** | **0.8299** | **0.0144** | **0.2933** | **0.141** | **0.80** | **0.3062** / **0.0293** | **0.2353** |
+| | CellFlow (scGPT) | 0.7158 | 0.4100 | 0.5137 | 0.0204 | 0.2493 | 0.337 | 0.09 | 0.0101 / 0.1929 | 0.1616 |
+| | CellOT | 0.6295 | 0.3935 | 0.4819 | 0.0234 | 0.2294 | 0.421 | 0.06 | -0.0001 / 0.2356 | 0.1891 |
+| | CRISP (Strict) | 0.0513 | 0.2733 | 0.3852 | 0.0741 | 0.2225 | 1.313 | 0.00 | 0.0094 / 0.3815 | 0.1828 |
+| | ChemCPA | 0.5583 | 0.3734 | 0.4555 | 0.0316 | 0.2337 | 0.543 | 0.00 | -0.1071 / 0.2939 | 0.1847 |
+| | scDFM (PCA) | 0.4137 | 0.3449 | 0.4296 | 0.0398 | 0.1278 | 0.576 | 0.27 | -0.0776 / 0.2543 | 0.1468 |
+| | Squidiff (DDIM-25) | 0.4160 | 0.3396 | 0.4260 | 0.0399 | 0.1212 | 0.758 | 0.11 | -0.0826 / 0.2593 | 0.1444 |
+
 ---
 
 ### 2. Artifact-Free 5-Protocol Biological DEG Audit (Exposing the Zero-Dropout Trap)
@@ -138,8 +159,11 @@ CellDrift/
 │   ├── train.py              # Single split training + evaluation CLI
 │   ├── run_benchmark.py      # Full 6-split x 3-seed benchmark launcher
 │   ├── eval_clean_deg.py     # 5-protocol artifact-free biological DEG audit CLI
-│   └── summarize_results.py  # Multi-seed table aggregator
-├── results/                  # Verified 6-split x 3-seed JSONs and 5-protocol audit JSON
+│   ├── summarize_results.py  # Multi-seed table aggregator
+│   └── baseline/             # Unified strict zero-shot runners for 6 official baselines + aggregator
+├── results/
+│   ├── runs/                 # Verified 6-split x 3-seed CellDrift JSONs
+│   └── baselines/            # Full 6-split baseline JSONs, CSVs, summary_tables.md & full_benchmark_report.md
 ├── tests/
 │   └── test_celldrift.py     # Unit tests for exact-mean invariance, manifold gating, and gradient decoupling
 ├── pyproject.toml

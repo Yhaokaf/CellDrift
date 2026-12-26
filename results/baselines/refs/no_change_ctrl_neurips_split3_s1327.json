@@ -1,0 +1,248 @@
+{
+  "ood": {
+    "n_groups": 283,
+    "r2score": 0.9649550752589222,
+    "r2score_de": 0.31140567493944205,
+    "r2score_de_raw": -65.31171090295373,
+    "r2_delta_de_med": -1.2831652164459229,
+    "pearson": 0.9828934831669811,
+    "pearson_de": 0.6351554687974099,
+    "mse": 0.03419532292430345,
+    "mse_de": 0.6754053125738795,
+    "pearson_delta": 0.0,
+    "pearson_delta_de": 0.0,
+    "sign_acc_de": 0.0,
+    "sign_acc_top20": 0.0,
+    "shrink_de_med": 0.0,
+    "var_ratio_all_med": 0.9841577410697937,
+    "var_ratio_de_med": 1.4397351741790771,
+    "sinkhorn_de": 58.76168470247895,
+    "energy_de": 2.03638072654131
+  },
+  "ood_by_ct": {
+    "NK cells": {
+      "n": 143,
+      "r2score_de": 0.4346189661459489,
+      "mse_de": 0.6512413599212504,
+      "pearson_delta": 0.0,
+      "pearson_delta_de": 0.0,
+      "sign_acc_de": 0.0,
+      "shrink_de_med": 0.0,
+      "var_ratio_all_med": 0.9915621876716614,
+      "sinkhorn_de": 53.60556810885876
+    },
+    "T cells CD8+": {
+      "n": 140,
+      "r2score_de": 0.1855520989213671,
+      "mse_de": 0.700087064211922,
+      "pearson_delta": 0.0,
+      "pearson_delta_de": 0.0,
+      "sign_acc_de": 0.0,
+      "shrink_de_med": 0.0,
+      "var_ratio_all_med": 0.9769539833068848,
+      "sinkhorn_de": 64.02828950881958
+    }
+  },
+  "ood_by_specificity": {
+    "Q1_Specific": {
+      "n": 71,
+      "mse_de": 0.520252551398122,
+      "pearson_delta_de": 0.0,
+      "sign_acc_de": 0.0,
+      "sinkhorn_de": 53.98416740121976
+    },
+    "Q2": {
+      "n": 71,
+      "mse_de": 0.7674177058047654,
+      "pearson_delta_de": 0.0,
+      "sign_acc_de": 0.0,
+      "sinkhorn_de": 70.20863577345727
+    },
+    "Q3": {
+      "n": 70,
+      "mse_de": 0.5083006206899882,
+      "pearson_delta_de": 0.0,
+      "sign_acc_de": 0.0,
+      "sinkhorn_de": 51.71528043746948
+    },
+    "Q4_Conserved": {
+      "n": 71,
+      "mse_de": 0.9032967851930102,
+      "pearson_delta_de": 0.0,
+      "sign_acc_de": 0.0,
+      "sinkhorn_de": 59.039410067276215
+    }
+  },
+  "eval_elapsed_sec": 41.85,
+  "clean_deg_audit": {
+    "sc_var_med": 0.9836918115615845,
+    "protocols": {
+      "official_50": {
+        "n_groups": 283,
+        "avg_genes": 50.0,
+        "r2_de": 0.31140567493944205,
+        "mse_de": 0.6754053125738795,
+        "p_d_de": 0.0,
+        "sign_acc": 0.0,
+        "shrink_med": 0.0,
+        "sinkhorn": 59.38992254641368,
+        "by_ct": {
+          "NK cells": {
+            "n": 143,
+            "avg_genes": 50.0,
+            "r2_de": 0.4346189661459489,
+            "mse_de": 0.6512413599212504,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 54.823631573390294
+          },
+          "T cells CD8+": {
+            "n": 140,
+            "avg_genes": 50.0,
+            "r2_de": 0.1855520989213671,
+            "mse_de": 0.700087064211922,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 64.05406261171613
+          }
+        }
+      },
+      "official_expr": {
+        "n_groups": 129,
+        "avg_genes": 20.906976744186046,
+        "r2_de": 0.47086448632469474,
+        "mse_de": 1.9113961536177368,
+        "p_d_de": 0.0,
+        "sign_acc": 0.0,
+        "shrink_med": 0.0,
+        "sinkhorn": 66.23699174740518,
+        "by_ct": {
+          "NK cells": {
+            "n": 96,
+            "avg_genes": 21.322916666666668,
+            "r2_de": 0.46855767133335274,
+            "mse_de": 1.5209436304867268,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 60.50150181353092
+          },
+          "T cells CD8+": {
+            "n": 33,
+            "avg_genes": 19.696969696969695,
+            "r2_de": 0.4775752208449624,
+            "mse_de": 3.0472580390897663,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 82.92205337322119
+          }
+        }
+      },
+      "upreg_25": {
+        "n_groups": 283,
+        "avg_genes": 25.0,
+        "r2_de": 0.38076924456303196,
+        "mse_de": 1.5607654233018837,
+        "p_d_de": 0.0,
+        "sign_acc": 0.0,
+        "shrink_med": 0.0,
+        "sinkhorn": 101.2158799323092,
+        "by_ct": {
+          "NK cells": {
+            "n": 143,
+            "avg_genes": 25.0,
+            "r2_de": 0.5859487144263474,
+            "mse_de": 1.1621107376226179,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 92.34024349292675
+          },
+          "T cells CD8+": {
+            "n": 140,
+            "avg_genes": 25.0,
+            "r2_de": 0.171193071774074,
+            "mse_de": 1.9679627093885625,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 110.281708581107
+          }
+        }
+      },
+      "balanced_50": {
+        "n_groups": 283,
+        "avg_genes": 50.0,
+        "r2_de": 0.3867245632431111,
+        "mse_de": 1.5797651711285325,
+        "p_d_de": 0.0,
+        "sign_acc": 0.0,
+        "shrink_med": 0.0,
+        "sinkhorn": 252.73230929425242,
+        "by_ct": {
+          "NK cells": {
+            "n": 143,
+            "avg_genes": 50.0,
+            "r2_de": 0.5333650937447181,
+            "mse_de": 1.3208653877873522,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 244.6644516524735
+          },
+          "T cells CD8+": {
+            "n": 140,
+            "avg_genes": 50.0,
+            "r2_de": 0.23694173565932683,
+            "mse_de": 1.844212806969881,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 260.97304959978374
+          }
+        }
+      },
+      "expressed_50": {
+        "n_groups": 283,
+        "avg_genes": 50.0,
+        "r2_de": 0.3247803215845735,
+        "mse_de": 1.6612345468871585,
+        "p_d_de": 0.0,
+        "sign_acc": 0.0,
+        "shrink_med": 0.0,
+        "sinkhorn": 254.56977860413676,
+        "by_ct": {
+          "NK cells": {
+            "n": 143,
+            "avg_genes": 50.0,
+            "r2_de": 0.44640483222641314,
+            "mse_de": 1.4185589280995456,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 246.13157024250165
+          },
+          "T cells CD8+": {
+            "n": 140,
+            "avg_genes": 50.0,
+            "r2_de": 0.20054957142898014,
+            "mse_de": 1.9091103575059345,
+            "p_d_de": 0.0,
+            "sign_acc": 0.0,
+            "shrink_med": 0.0,
+            "sinkhorn": 263.18880571637834
+          }
+        }
+      }
+    }
+  },
+  "clean_deg_elapsed_sec": 15.01,
+  "method": "No-Change Control",
+  "dataset": "neurips",
+  "split": "split3",
+  "seed": 1327,
+  "strict_ood": true
+}

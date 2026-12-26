@@ -9,7 +9,7 @@ import scipy.sparse as sp
 import torch
 import torch.nn.functional as F
 from geomloss import SamplesLoss
-from scipy.stats import pearsonr
+from scipy.stats import pearsonr, spearmanr
 from sklearn.metrics import r2_score
 
 from celldrift.data import DatasetConfig
@@ -19,6 +19,13 @@ def safe_pearson(a: np.ndarray, b: np.ndarray) -> float:
     if np.std(a) < 1e-12 or np.std(b) < 1e-12:
         return 0.0
     r = pearsonr(a, b)[0]
+    return 0.0 if np.isnan(r) else float(r)
+
+
+def safe_spearman(a: np.ndarray, b: np.ndarray) -> float:
+    if np.std(a) < 1e-12 or np.std(b) < 1e-12:
+        return 0.0
+    r = spearmanr(a, b)[0]
     return 0.0 if np.isnan(r) else float(r)
 
 
@@ -100,6 +107,7 @@ class PerturbationEvaluator:
         add_vals = self.obs[cfg.additive_key].values
 
         ctrl_pools = {}
+        ct_ctrl_stats = {}
         for ct in np.unique(ct_vals[sp_vals == split_label]):
             pos_c = np.where((sp_vals == split_label) & ctrl_vals & (ct_vals == ct))[0]
             if len(pos_c) < 5:
@@ -108,9 +116,30 @@ class PerturbationEvaluator:
             FM_c = self.FM_all[pos_c].copy()
             ctrl_pools[str(ct)] = {"X": X_c, "FM": FM_c, "mean": X_c.mean(axis=0)}
 
+            # Full-cell-type control mean/var for exact Scanpy t-test Top-100 DEGs
+            pos_c_all = np.where(ctrl_vals & (ct_vals == ct))[0]
+            if len(pos_c_all) == len(pos_c):
+                X_c_stat = X_c
+            else:
+                X_c_stat = self.X_csr[pos_c_all].toarray().astype(np.float32) if sp.issparse(self.X_csr) else np.asarray(self.X_csr[pos_c_all], dtype=np.float32)
+            nc = max(len(X_c_stat), 2)
+            mc = X_c_stat.mean(axis=0, dtype=np.float64)
+            vc = X_c_stat.var(axis=0, ddof=1, dtype=np.float64)
+            ct_ctrl_stats[str(ct)] = (mc, vc / nc)
+
         pos_t = np.where((sp_vals == split_label) & (~ctrl_vals))[0]
         df_t = pd.DataFrame({"comb": comb_vals[pos_t], "pos": pos_t})
+        # Map comb -> all treated cell indices in dataset (matches official rank_genes_groups_by_cov)
+        all_trt_pos = np.where(~ctrl_vals)[0]
+        comb_to_all_pos = (
+            pd.DataFrame({"comb": comb_vals[all_trt_pos].astype(str), "pos": all_trt_pos})
+            .groupby("comb", observed=True)["pos"]
+            .apply(np.asarray)
+            .to_dict()
+        )
         groups = []
+        n_genes_total = int(len(self.var_names))
+        top100_k = min(100, n_genes_total)
         for comb, sub in df_t.groupby("comb", observed=True):
             if len(sub) <= 5:
                 continue
@@ -126,6 +155,26 @@ class PerturbationEvaluator:
             if ct not in ctrl_pools:
                 continue
             X_t = self.X_csr[pos_arr].toarray().astype(np.float32) if sp.issparse(self.X_csr) else np.asarray(self.X_csr[pos_arr], dtype=np.float32)
+            # Welch t-test top-100 DEGs over full comb group (exact superset of official Scanpy t-test top-50)
+            full_pos = comb_to_all_pos.get(str(comb), pos_arr)
+            if len(full_pos) == len(pos_arr):
+                X_t_stat = X_t
+            else:
+                X_t_stat = self.X_csr[full_pos].toarray().astype(np.float32) if sp.issparse(self.X_csr) else np.asarray(self.X_csr[full_pos], dtype=np.float32)
+            mc, vc_over_nc = ct_ctrl_stats[ct]
+            nt = max(len(X_t_stat), 2)
+            mt = X_t_stat.mean(axis=0, dtype=np.float64)
+            vt = X_t_stat.var(axis=0, ddof=1, dtype=np.float64)
+            denom = np.sqrt(vt / nt + vc_over_nc)
+            tstat = np.divide(mt - mc, denom, out=np.zeros_like(mt), where=denom > 0)
+            ranked100 = np.argsort(-np.abs(tstat))[:top100_k]
+            if len(idx_de) < top100_k:
+                in_de = np.zeros(n_genes_total, dtype=bool)
+                in_de[idx_de] = True
+                extra = [int(g_i) for g_i in ranked100 if not in_de[g_i]]
+                idx_de100 = np.concatenate([idx_de, np.array(extra[: top100_k - len(idx_de)], dtype=np.int64)])
+            else:
+                idx_de100 = idx_de[:top100_k]
             groups.append({
                 "comb": str(comb),
                 "cell_type": ct,
@@ -133,6 +182,7 @@ class PerturbationEvaluator:
                 "dose": float(dose_vals[pos_arr[0]]),
                 "additive_key": str(add_vals[pos_arr[0]]),
                 "idx_de": idx_de,
+                "idx_de100": idx_de100,
                 "X_true": X_t,
                 "y_true_mean": X_t.mean(axis=0),
             })
@@ -162,6 +212,7 @@ class PerturbationEvaluator:
                 ct = g["cell_type"]
                 cp = ctrl_pools[ct]
                 idx_de = g["idx_de"]
+                idx_de100 = g["idx_de100"]
                 yt_m = g["y_true_mean"]
                 ctrl_m = cp["mean"]
                 X_true = g["X_true"]
@@ -176,13 +227,17 @@ class PerturbationEvaluator:
                 pred_d = yp_m - ctrl_m
                 true_d_de = true_d[idx_de]
                 pred_d_de = pred_d[idx_de]
+                true_d_de100 = true_d[idx_de100]
+                pred_d_de100 = pred_d[idx_de100]
 
                 r2_all_raw = safe_r2(yt_m, yp_m)
                 r2_de_raw = safe_r2(yt_m[idx_de], yp_m[idx_de])
+                r2_de100_raw = safe_r2(yt_m[idx_de100], yp_m[idx_de100])
                 r2_delta_de = safe_r2(true_d_de, pred_d_de)
 
                 shrink_de = float(np.linalg.norm(pred_d_de)) / (float(np.linalg.norm(true_d_de)) + 1e-8)
                 sign_acc_de = float(np.mean(np.sign(true_d_de) == np.sign(pred_d_de)))
+                sign_acc_de100 = float(np.mean(np.sign(true_d_de100) == np.sign(pred_d_de100)))
                 top20 = idx_de[np.argsort(np.abs(true_d_de))[-min(20, len(idx_de)):]]
                 sign_acc_top20 = float(np.mean(np.sign(true_d[top20]) == np.sign(pred_d[top20])))
 
@@ -213,14 +268,23 @@ class PerturbationEvaluator:
                     "r2score": max(r2_all_raw, 0.0),
                     "r2score_de": max(r2_de_raw, 0.0),
                     "r2score_de_raw": r2_de_raw,
+                    "r2score_de100": max(r2_de100_raw, 0.0),
+                    "r2score_de100_raw": r2_de100_raw,
                     "r2_delta_de": r2_delta_de,
                     "pearson": safe_pearson(yt_m, yp_m),
                     "pearson_de": safe_pearson(yt_m[idx_de], yp_m[idx_de]),
+                    "pearson_de100": safe_pearson(yt_m[idx_de100], yp_m[idx_de100]),
                     "mse": float(np.mean((yt_m - yp_m) ** 2)),
                     "mse_de": float(np.mean((yt_m[idx_de] - yp_m[idx_de]) ** 2)),
+                    "mse_de100": float(np.mean((yt_m[idx_de100] - yp_m[idx_de100]) ** 2)),
                     "pearson_delta": safe_pearson(true_d, pred_d),
                     "pearson_delta_de": safe_pearson(true_d_de, pred_d_de),
+                    "pearson_delta_de100": safe_pearson(true_d_de100, pred_d_de100),
+                    "spearman_delta": safe_spearman(true_d, pred_d),
+                    "spearman_delta_de": safe_spearman(true_d_de, pred_d_de),
+                    "spearman_delta_de100": safe_spearman(true_d_de100, pred_d_de100),
                     "sign_acc_de": sign_acc_de,
+                    "sign_acc_de100": sign_acc_de100,
                     "sign_acc_top20": sign_acc_top20,
                     "shrink_de": shrink_de,
                     "var_ratio_all": var_ratio_all,
@@ -237,14 +301,23 @@ class PerturbationEvaluator:
                 "r2score": float(df["r2score"].mean()),
                 "r2score_de": float(df["r2score_de"].mean()),
                 "r2score_de_raw": float(df["r2score_de_raw"].mean()),
+                "r2score_de100": float(df["r2score_de100"].mean()),
+                "r2score_de100_raw": float(df["r2score_de100_raw"].mean()),
                 "r2_delta_de_med": float(df["r2_delta_de"].median()),
                 "pearson": float(df["pearson"].mean()),
                 "pearson_de": float(df["pearson_de"].mean()),
+                "pearson_de100": float(df["pearson_de100"].mean()),
                 "mse": float(df["mse"].mean()),
                 "mse_de": float(df["mse_de"].mean()),
+                "mse_de100": float(df["mse_de100"].mean()),
                 "pearson_delta": float(df["pearson_delta"].mean()),
                 "pearson_delta_de": float(df["pearson_delta_de"].mean()),
+                "pearson_delta_de100": float(df["pearson_delta_de100"].mean()),
+                "spearman_delta": float(df["spearman_delta"].mean()),
+                "spearman_delta_de": float(df["spearman_delta_de"].mean()),
+                "spearman_delta_de100": float(df["spearman_delta_de100"].mean()),
                 "sign_acc_de": float(df["sign_acc_de"].mean()),
+                "sign_acc_de100": float(df["sign_acc_de100"].mean()),
                 "sign_acc_top20": float(df["sign_acc_top20"].mean()),
                 "shrink_de_med": float(df["shrink_de"].median()),
                 "var_ratio_all_med": float(df["var_ratio_all"].median()),
@@ -258,9 +331,15 @@ class PerturbationEvaluator:
                 by_ct[str(ct)] = {
                     "n": len(sub),
                     "r2score_de": float(sub["r2score_de"].mean()),
+                    "r2score_de100": float(sub["r2score_de100"].mean()),
+                    "pearson_de": float(sub["pearson_de"].mean()),
+                    "pearson_de100": float(sub["pearson_de100"].mean()),
                     "mse_de": float(sub["mse_de"].mean()),
                     "pearson_delta": float(sub["pearson_delta"].mean()),
                     "pearson_delta_de": float(sub["pearson_delta_de"].mean()),
+                    "pearson_delta_de100": float(sub["pearson_delta_de100"].mean()),
+                    "spearman_delta_de": float(sub["spearman_delta_de"].mean()),
+                    "spearman_delta_de100": float(sub["spearman_delta_de100"].mean()),
                     "sign_acc_de": float(sub["sign_acc_de"].mean()),
                     "shrink_de_med": float(sub["shrink_de"].median()),
                     "var_ratio_all_med": float(sub["var_ratio_all"].median()),
@@ -278,6 +357,7 @@ class PerturbationEvaluator:
                             "n": len(sub),
                             "mse_de": float(sub["mse_de"].mean()),
                             "pearson_delta_de": float(sub["pearson_delta_de"].mean()),
+                            "spearman_delta_de": float(sub["spearman_delta_de"].mean()),
                             "sign_acc_de": float(sub["sign_acc_de"].mean()),
                             "sinkhorn_de": float(sub["sinkhorn_de"].mean()),
                         }
@@ -410,8 +490,10 @@ class CleanDEGAuditor:
                 records[p_name].append({
                     "ct": ct,
                     "r2_de": max(safe_r2(mu_t[idx], mu_p[idx]), 0.0),
+                    "p_de": safe_pearson(mu_t[idx], mu_p[idx]),
                     "mse_de": float(np.mean((mu_t[idx] - mu_p[idx]) ** 2)),
                     "p_d_de": safe_pearson(pd_vec, td),
+                    "sp_d_de": safe_spearman(pd_vec, td),
                     "sign_acc": float(np.mean(np.sign(pd_vec) == np.sign(td))),
                     "shrink": float(np.linalg.norm(pd_vec) / (np.linalg.norm(td) + 1e-8)),
                     "sinkhorn": self._sinkhorn_gpu(Yp_sub_t, meta["Xt_sub_t"], meta["p_idxs_t"][p_name]),
@@ -430,8 +512,10 @@ class CleanDEGAuditor:
                     "n": len(sub),
                     "avg_genes": float(np.mean([r["n_genes"] for r in sub])),
                     "r2_de": float(np.mean([r["r2_de"] for r in sub])),
+                    "p_de": float(np.mean([r["p_de"] for r in sub])),
                     "mse_de": float(np.mean([r["mse_de"] for r in sub])),
                     "p_d_de": float(np.mean([r["p_d_de"] for r in sub])),
+                    "sp_d_de": float(np.mean([r["sp_d_de"] for r in sub])),
                     "sign_acc": float(np.mean([r["sign_acc"] for r in sub])),
                     "shrink_med": float(np.median([r["shrink"] for r in sub])),
                     "sinkhorn": float(np.mean([r["sinkhorn"] for r in sub])),
@@ -440,8 +524,10 @@ class CleanDEGAuditor:
                 "n_groups": len(recs),
                 "avg_genes": float(np.mean([r["n_genes"] for r in recs])),
                 "r2_de": float(np.mean([r["r2_de"] for r in recs])),
+                "p_de": float(np.mean([r["p_de"] for r in recs])),
                 "mse_de": float(np.mean([r["mse_de"] for r in recs])),
                 "p_d_de": float(np.mean([r["p_d_de"] for r in recs])),
+                "sp_d_de": float(np.mean([r["sp_d_de"] for r in recs])),
                 "sign_acc": float(np.mean([r["sign_acc"] for r in recs])),
                 "shrink_med": float(np.median([r["shrink"] for r in recs])),
                 "sinkhorn": float(np.mean([r["sinkhorn"] for r in recs])),

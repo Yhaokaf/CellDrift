@@ -12,7 +12,7 @@ from celldrift.data import (
     fit_train_pca,
 )
 from celldrift.trainer import TrainConfig, CellDriftTrainer
-from celldrift.metrics import PerturbationEvaluator, CleanDEGAuditor, safe_pearson, safe_r2
+from celldrift.metrics import PerturbationEvaluator, CleanDEGAuditor, safe_pearson, safe_spearman, safe_r2
 
 __version__ = "1.0.0"
 
@@ -33,5 +33,6 @@ __all__ = [
     "PerturbationEvaluator",
     "CleanDEGAuditor",
     "safe_pearson",
+    "safe_spearman",
     "safe_r2",
 ]

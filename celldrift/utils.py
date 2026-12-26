@@ -35,9 +35,19 @@ def print_summary_table(title: str, summary: Dict) -> None:
         if sp not in summary:
             continue
         s = summary[sp]
+        extra_sp = ""
+        if "spearman_delta_de" in s:
+            extra_sp += " | sp_d_de=%.4f" % s["spearman_delta_de"]
+        if "r2score_de100" in s:
+            extra_sp += " | de100(r2=%.4f,p=%.4f,p_d=%.4f,sp=%.4f)" % (
+                s["r2score_de100"],
+                s["pearson_de100"],
+                s["pearson_delta_de100"],
+                s["spearman_delta_de100"],
+            )
         print(
             "  %3s (n=%3d) | r2=%.4f | r2_de=%.4f (raw=%+.2f) | p=%.4f | p_de=%.4f | "
-            "mse_de=%.4f | p_d=%.4f | p_d_de=%.4f | sign=%.3f | shrink=%.2f | "
+            "mse_de=%.4f | p_d=%.4f | p_d_de=%.4f%s | sign=%.3f | shrink=%.2f | "
             "sc_var=%.2f/%.2f | sinkhorn=%.2f"
             % (
                 sp.upper(),
@@ -50,6 +60,7 @@ def print_summary_table(title: str, summary: Dict) -> None:
                 s["mse_de"],
                 s["pearson_delta"],
                 s["pearson_delta_de"],
+                extra_sp,
                 s["sign_acc_de"],
                 s["shrink_de_med"],
                 s["var_ratio_all_med"],

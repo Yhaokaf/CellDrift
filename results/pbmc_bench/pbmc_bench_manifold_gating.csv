@@ -1,0 +1,88 @@
+protocol,split,platform,pb_cell_type,nips_cell_type,n_cells,d_cos_mean,alpha_mean
+unseen_split2,split2,10x Chromium (v2),B cell,B cells,862,0.04810296742379527,0.30890892719171437
+unseen_split2,split2,10x Chromium (v2) A,B cell,B cells,288,0.06677705711788604,0.20773614777459043
+unseen_split2,split2,10x Chromium (v2) B,B cell,B cells,388,0.06148661780603152,0.2291369487329856
+unseen_split2,split2,10x Chromium (v3),B cell,B cells,346,0.05737732462800306,0.2444879168030844
+unseen_split2,split2,CEL-Seq2,B cell,B cells,80,0.08587021827697752,0.11845823526382442
+unseen_split2,split2,Drop-seq,B cell,B cells,1405,0.06837265313308008,0.19854598944721694
+unseen_split2,split2,Seq-Well,B cell,B cells,527,0.09602060557768963,0.10474878764469213
+unseen_split2,split2,Smart-seq2,B cell,B cells,79,0.10377234446851515,0.0759963747821277
+unseen_split2,split2,inDrops,B cell,B cells,1045,0.10124235324312056,0.10206258947199041
+unseen_split2,split2,10x Chromium (v2),CD4+ T cell,T cells CD4+,963,0.028614881996796508,0.5173098840446116
+unseen_split2,split2,10x Chromium (v2) A,CD4+ T cell,T cells CD4+,550,0.0389010500907898,0.40461647553877395
+unseen_split2,split2,10x Chromium (v2) B,CD4+ T cell,T cells CD4+,908,0.03285592873190994,0.4626222854143722
+unseen_split2,split2,10x Chromium (v3),CD4+ T cell,T cells CD4+,960,0.030859282612800597,0.48101194699605315
+unseen_split2,split2,CEL-Seq2,CD4+ T cell,T cells CD4+,160,0.0865151584148407,0.11730630397796628
+unseen_split2,split2,Drop-seq,CD4+ T cell,T cells CD4+,2061,0.05871885393152881,0.24484832144547064
+unseen_split2,split2,Seq-Well,CD4+ T cell,T cells CD4+,566,0.07182432231970472,0.1887760212901624
+unseen_split2,split2,Smart-seq2,CD4+ T cell,T cells CD4+,112,0.10936625514711651,0.06714963061468941
+unseen_split2,split2,inDrops,CD4+ T cell,T cells CD4+,1111,0.08313784740939,0.14623355264603607
+unseen_split,split,10x Chromium (v2),CD14+ monocyte,Myeloid cells,436,0.06642239246893367,0.2014002493762095
+unseen_split,split,10x Chromium (v2) A,CD14+ monocyte,Myeloid cells,640,0.09224377572536469,0.12181452959775926
+unseen_split,split,10x Chromium (v2) B,CD14+ monocyte,Myeloid cells,379,0.08636669873562211,0.1463386716817489
+unseen_split,split,10x Chromium (v3),CD14+ monocyte,Myeloid cells,354,0.08979956309000652,0.11297607421875
+unseen_split,split,CEL-Seq2,CD14+ monocyte,Myeloid cells,31,0.10340835971217001,0.0806229575987785
+unseen_split,split,Drop-seq,CD14+ monocyte,Myeloid cells,357,0.07996534032314098,0.14650917587493978
+unseen_split,split,Seq-Well,CD14+ monocyte,Myeloid cells,1255,0.10788916477644109,0.07655494735535397
+unseen_split,split,Smart-seq2,CD14+ monocyte,Myeloid cells,60,0.1642290751139323,0.018093697230021157
+unseen_split,split,inDrops,CD14+ monocyte,Myeloid cells,2038,0.10700484323548379,0.07381949270321411
+unseen_split,split,10x Chromium (v2),CD16+ monocyte,Myeloid cells,50,0.07943508625030518,0.14559635162353518
+unseen_split,split,10x Chromium (v2) A,CD16+ monocyte,Myeloid cells,102,0.08179791768391928,0.13887988819795496
+unseen_split,split,10x Chromium (v2) B,CD16+ monocyte,Myeloid cells,73,0.08236041787552507,0.13737059292727952
+unseen_split,split,10x Chromium (v3),CD16+ monocyte,Myeloid cells,98,0.10507693582651569,0.07511646893559673
+unseen_split,split,CEL-Seq2,CD16+ monocyte,Myeloid cells,21,0.11722745214189804,0.05511395704178582
+unseen_split,split,Drop-seq,CD16+ monocyte,Myeloid cells,198,0.08724649024732185,0.12006349274606418
+unseen_split,split,Smart-seq2,CD16+ monocyte,Myeloid cells,18,0.17329649130503336,0.01370776196320852
+unseen_split,split,inDrops,CD16+ monocyte,Myeloid cells,244,0.10988936658765451,0.06826292882200147
+unseen_split3,split3,10x Chromium (v2),Natural killer cell,NK cells,219,0.06614803941282509,0.19921272312669447
+unseen_split3,split3,10x Chromium (v2) A,Natural killer cell,NK cells,166,0.06558562474078442,0.21172305187547066
+unseen_split3,split3,10x Chromium (v2) B,Natural killer cell,NK cells,263,0.05622662518867523,0.2559465763686727
+unseen_split3,split3,10x Chromium (v3),Natural killer cell,NK cells,194,0.054243353224292246,0.2708450592670244
+unseen_split3,split3,CEL-Seq2,Natural killer cell,NK cells,42,0.0994761103675479,0.08416948999677386
+unseen_split3,split3,Drop-seq,Natural killer cell,NK cells,484,0.09193914586847479,0.10558822726415208
+unseen_split3,split3,Smart-seq2,Natural killer cell,NK cells,50,0.12937021255493164,0.03980039596557618
+unseen_split3,split3,inDrops,Natural killer cell,NK cells,147,0.09563330565991043,0.09487545246980628
+unseen_split3,split3,10x Chromium (v2),Cytotoxic T cell,T cells CD8+,694,0.04013145210420021,0.38297441026319357
+unseen_split3,split3,10x Chromium (v2) A,Cytotoxic T cell,T cells CD8+,1174,0.05300591467186377,0.284887931212859
+unseen_split3,split3,10x Chromium (v2) B,Cytotoxic T cell,T cells CD8+,954,0.04437848457000542,0.3402149512332939
+unseen_split3,split3,10x Chromium (v3),Cytotoxic T cell,T cells CD8+,962,0.03747975950181608,0.39890509781867206
+unseen_split3,split3,CEL-Seq2,Cytotoxic T cell,T cells CD8+,174,0.09138092501410121,0.10336446213996274
+unseen_split3,split3,Drop-seq,Cytotoxic T cell,T cells CD8+,1978,0.07247637255970461,0.17412236583003865
+unseen_split3,split3,Seq-Well,Cytotoxic T cell,T cells CD8+,1278,0.07974738358331958,0.14963447021579893
+unseen_split3,split3,Smart-seq2,Cytotoxic T cell,T cells CD8+,193,0.11547329759350712,0.058155781246837554
+unseen_split3,split3,inDrops,Cytotoxic T cell,T cells CD8+,1664,0.09834038695463766,0.09602607786655426
+crisp_tutorial_seen_ct,split,10x Chromium (v2),Natural killer cell,NK cells,219,0.041632852597868066,0.36809497990020335
+crisp_tutorial_seen_ct,split,10x Chromium (v2) A,Natural killer cell,NK cells,166,0.04226649525653886,0.3804976911429899
+crisp_tutorial_seen_ct,split,10x Chromium (v2) B,Natural killer cell,NK cells,263,0.03291502832913126,0.46401707754388943
+crisp_tutorial_seen_ct,split,10x Chromium (v3),Natural killer cell,NK cells,194,0.031883018532979125,0.476922693940782
+crisp_tutorial_seen_ct,split,CEL-Seq2,Natural killer cell,NK cells,42,0.10666407857622419,0.07243701389857704
+crisp_tutorial_seen_ct,split,Drop-seq,Natural killer cell,NK cells,484,0.07259460323113055,0.17292668996763622
+crisp_tutorial_seen_ct,split,Smart-seq2,Natural killer cell,NK cells,50,0.15633432388305663,0.02050626277923584
+crisp_tutorial_seen_ct,split,inDrops,Natural killer cell,NK cells,147,0.07497930202354379,0.1596452232931747
+crisp_tutorial_seen_ct,split,10x Chromium (v2),B cell,B cells,862,0.024022529407333064,0.5666522315925899
+crisp_tutorial_seen_ct,split,10x Chromium (v2) A,B cell,B cells,288,0.040555165873633496,0.39786661995781797
+crisp_tutorial_seen_ct,split,10x Chromium (v2) B,B cell,B cells,388,0.03502061686564967,0.4364714475022149
+crisp_tutorial_seen_ct,split,10x Chromium (v3),B cell,B cells,346,0.02926416341969044,0.49340661550532877
+crisp_tutorial_seen_ct,split,CEL-Seq2,B cell,B cells,80,0.08035724759101867,0.13877806663513187
+crisp_tutorial_seen_ct,split,Drop-seq,B cell,B cells,1405,0.05109788548479725,0.30502898192490546
+crisp_tutorial_seen_ct,split,Seq-Well,B cell,B cells,527,0.08051777926522821,0.15528407404499672
+crisp_tutorial_seen_ct,split,Smart-seq2,B cell,B cells,79,0.13274108307271068,0.038940746572953225
+crisp_tutorial_seen_ct,split,inDrops,B cell,B cells,1045,0.08218394843014806,0.1576310947180935
+crisp_tutorial_seen_ct,split,10x Chromium (v2),CD4+ T cell,T cells CD4+,963,0.026988963347976704,0.5397159501151999
+crisp_tutorial_seen_ct,split,10x Chromium (v2) A,CD4+ T cell,T cells CD4+,550,0.03831614060835403,0.41281146309592515
+crisp_tutorial_seen_ct,split,10x Chromium (v2) B,CD4+ T cell,T cells CD4+,908,0.032116232464492064,0.4721544744684833
+crisp_tutorial_seen_ct,split,10x Chromium (v3),CD4+ T cell,T cells CD4+,960,0.02976389626661936,0.4973749796549479
+crisp_tutorial_seen_ct,split,CEL-Seq2,CD4+ T cell,T cells CD4+,160,0.09233185648918152,0.10352528095245361
+crisp_tutorial_seen_ct,split,Drop-seq,CD4+ T cell,T cells CD4+,2061,0.05748253519936477,0.25269459232087854
+crisp_tutorial_seen_ct,split,Seq-Well,CD4+ T cell,T cells CD4+,566,0.07147541821213578,0.19081446812767863
+crisp_tutorial_seen_ct,split,Smart-seq2,CD4+ T cell,T cells CD4+,112,0.13534367935998096,0.03621619939804077
+crisp_tutorial_seen_ct,split,inDrops,CD4+ T cell,T cells CD4+,1111,0.08282899169853204,0.14773258617823454
+crisp_tutorial_seen_ct,split,10x Chromium (v2),Cytotoxic T cell,T cells CD8+,694,0.02626857427767443,0.5347376117101664
+crisp_tutorial_seen_ct,split,10x Chromium (v2) A,Cytotoxic T cell,T cells CD8+,1174,0.0346674147415811,0.4515679146605821
+crisp_tutorial_seen_ct,split,10x Chromium (v2) B,Cytotoxic T cell,T cells CD8+,954,0.025165622839137945,0.5471466352354806
+crisp_tutorial_seen_ct,split,10x Chromium (v3),Cytotoxic T cell,T cells CD8+,962,0.021106281796017205,0.5993946733692828
+crisp_tutorial_seen_ct,split,CEL-Seq2,Cytotoxic T cell,T cells CD8+,174,0.09252765260893722,0.10385861890069371
+crisp_tutorial_seen_ct,split,Drop-seq,Cytotoxic T cell,T cells CD8+,1978,0.05790775345357774,0.24857655863670297
+crisp_tutorial_seen_ct,split,Seq-Well,Cytotoxic T cell,T cells CD8+,1278,0.06839590565139698,0.19866801875298012
+crisp_tutorial_seen_ct,split,Smart-seq2,Cytotoxic T cell,T cells CD8+,193,0.13654076373638888,0.036017415437056
+crisp_tutorial_seen_ct,split,inDrops,Cytotoxic T cell,T cells CD8+,1664,0.08396102430728768,0.13578600379136893

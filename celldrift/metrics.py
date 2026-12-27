@@ -62,6 +62,12 @@ class PerturbationEvaluator:
         self.de_genes = adata.uns[cfg.degs_key]
         self.obs = adata.obs
 
+        sp_vals = self.obs[split_key].astype(str).values
+        ctrl_vals = self.obs[cfg.control_key].values == 1
+        tr_trt_mask = (sp_vals == "train") & (~ctrl_vals)
+        self.seen_train_cts = set(np.unique(self.obs[cfg.celltype_key].astype(str).values[tr_trt_mask]).tolist())
+        self.seen_train_drugs = set(np.unique(self.obs[cfg.perturbation_key].astype(str).values[tr_trt_mask]).tolist())
+
         self.train_drug_deltas = self._compute_train_drug_deltas()
         self.eval_groups = {
             "iid": self._prepare_split_groups("test"),
@@ -261,10 +267,15 @@ class PerturbationEvaluator:
                 tr_d = self.train_drug_deltas.get(g["additive_key"], None)
                 tr_sim_de = safe_pearson(true_d_de, tr_d[idx_de]) if tr_d is not None else np.nan
 
+                ct_tag = "seen_ct" if ct in self.seen_train_cts else "unseen_ct"
+                drug_tag = "seen_drug" if g["drug"] in self.seen_train_drugs else "unseen_drug"
+                regime = f"{ct_tag}_{drug_tag}"
+
                 rows.append({
                     "comb": g["comb"],
                     "cell_type": ct,
                     "drug": g["drug"],
+                    "regime": regime,
                     "r2score": max(r2_all_raw, 0.0),
                     "r2score_de": max(r2_de_raw, 0.0),
                     "r2score_de_raw": r2_de_raw,
@@ -348,6 +359,31 @@ class PerturbationEvaluator:
             summary["%s_by_ct" % sp_name] = by_ct
 
             if sp_name == "ood":
+                if df["regime"].nunique() > 1:
+                    by_reg = {}
+                    for reg, sub in df.groupby("regime"):
+                        by_reg[str(reg)] = {
+                            "n": len(sub),
+                            "r2score": float(sub["r2score"].mean()),
+                            "r2score_de": float(sub["r2score_de"].mean()),
+                            "r2score_de_raw": float(sub["r2score_de_raw"].mean()),
+                            "r2score_de100": float(sub["r2score_de100"].mean()),
+                            "pearson_de": float(sub["pearson_de"].mean()),
+                            "pearson_de100": float(sub["pearson_de100"].mean()),
+                            "mse_de": float(sub["mse_de"].mean()),
+                            "pearson_delta_de": float(sub["pearson_delta_de"].mean()),
+                            "pearson_delta_de100": float(sub["pearson_delta_de100"].mean()),
+                            "spearman_delta_de": float(sub["spearman_delta_de"].mean()),
+                            "spearman_delta_de100": float(sub["spearman_delta_de100"].mean()),
+                            "sign_acc_de": float(sub["sign_acc_de"].mean()),
+                            "sign_acc_top20": float(sub["sign_acc_top20"].mean()),
+                            "shrink_de_med": float(sub["shrink_de"].median()),
+                            "var_ratio_all_med": float(sub["var_ratio_all"].median()),
+                            "sinkhorn_de": float(sub["sinkhorn_de"].mean()),
+                            "energy_de": float(sub["energy_de"].mean()),
+                        }
+                    summary["ood_by_regime"] = by_reg
+
                 valid = df.dropna(subset=["tr_sim_de"]).copy()
                 if len(valid) >= 8:
                     valid["q"] = pd.qcut(valid["tr_sim_de"], q=4, labels=["Q1_Specific", "Q2", "Q3", "Q4_Conserved"])
@@ -408,6 +444,8 @@ class CleanDEGAuditor:
     def __init__(self, evaluator: PerturbationEvaluator, max_sinkhorn_cells: int = 512, seed: int = 1327):
         self.device = evaluator.device
         self.cfg = evaluator.cfg
+        self.seen_train_cts = evaluator.seen_train_cts
+        self.seen_train_drugs = evaluator.seen_train_drugs
         self.train_drug_deltas = {k: torch.from_numpy(v).to(self.device) for k, v in evaluator.train_drug_deltas.items()}
         self.sinkhorn_fn = SamplesLoss(loss="sinkhorn", p=2, blur=0.05, backend="tensorized")
 
@@ -487,8 +525,11 @@ class CleanDEGAuditor:
                     continue
                 td = true_d_all[idx]
                 pd_vec = pred_d_all[idx]
+                ct_tag = "seen_ct" if ct in self.seen_train_cts else "unseen_ct"
+                drug_tag = "seen_drug" if g["drug"] in self.seen_train_drugs else "unseen_drug"
                 records[p_name].append({
                     "ct": ct,
+                    "regime": f"{ct_tag}_{drug_tag}",
                     "r2_de": max(safe_r2(mu_t[idx], mu_p[idx]), 0.0),
                     "p_de": safe_pearson(mu_t[idx], mu_p[idx]),
                     "mse_de": float(np.mean((mu_t[idx] - mu_p[idx]) ** 2)),
@@ -520,7 +561,24 @@ class CleanDEGAuditor:
                     "shrink_med": float(np.median([r["shrink"] for r in sub])),
                     "sinkhorn": float(np.mean([r["sinkhorn"] for r in sub])),
                 }
-            out["protocols"][p_name] = {
+            by_regime = {}
+            reg_set = sorted(set(r["regime"] for r in recs))
+            if len(reg_set) > 1:
+                for reg in reg_set:
+                    sub = [r for r in recs if r["regime"] == reg]
+                    by_regime[reg] = {
+                        "n": len(sub),
+                        "avg_genes": float(np.mean([r["n_genes"] for r in sub])),
+                        "r2_de": float(np.mean([r["r2_de"] for r in sub])),
+                        "p_de": float(np.mean([r["p_de"] for r in sub])),
+                        "mse_de": float(np.mean([r["mse_de"] for r in sub])),
+                        "p_d_de": float(np.mean([r["p_d_de"] for r in sub])),
+                        "sp_d_de": float(np.mean([r["sp_d_de"] for r in sub])),
+                        "sign_acc": float(np.mean([r["sign_acc"] for r in sub])),
+                        "shrink_med": float(np.median([r["shrink"] for r in sub])),
+                        "sinkhorn": float(np.mean([r["sinkhorn"] for r in sub])),
+                    }
+            proto_entry = {
                 "n_groups": len(recs),
                 "avg_genes": float(np.mean([r["n_genes"] for r in recs])),
                 "r2_de": float(np.mean([r["r2_de"] for r in recs])),
@@ -533,6 +591,9 @@ class CleanDEGAuditor:
                 "sinkhorn": float(np.mean([r["sinkhorn"] for r in recs])),
                 "by_ct": by_ct,
             }
+            if by_regime:
+                proto_entry["by_regime"] = by_regime
+            out["protocols"][p_name] = proto_entry
         return out
 
     def audit_baselines(self) -> Dict[str, Dict]:

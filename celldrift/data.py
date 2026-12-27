@@ -65,6 +65,38 @@ DATASET_PRESETS: Dict[str, DatasetConfig] = {
         default_h5ad="sciplex3_pp_hvgenes_scFM_resplit.h5ad",
         default_drug_emb="embeddings_lincs_sciplex3.parquet",
     ),
+    "tahoe_plate3": DatasetConfig(
+        name="tahoe_plate3",
+        control_key="control",
+        celltype_key="cell_type",
+        pc_cov="cell_type",
+        pert_category="cov_drug_name",
+        perturbation_key="condition",
+        dose_key="dose_val",
+        smiles_key="SMILES",
+        degs_key="rank_genes_groups_cov",
+        fm_key="X_scGPT",
+        additive_key="condition",
+        ctrl_drug_name="DMSO",
+        default_h5ad="tahoe100m_plate3_5khvg_scgpt.h5ad",
+        default_drug_emb="rdkit2D_embedding_tahoe_plate3.parquet",
+    ),
+    "gbm": DatasetConfig(
+        name="gbm",
+        control_key="control",
+        celltype_key="donor",
+        pc_cov="donor",
+        pert_category="donor_drug_name",
+        perturbation_key="condition",
+        dose_key="dose_val",
+        smiles_key="SMILES",
+        degs_key="rank_genes_groups_cov",
+        fm_key="X_scGPT",
+        additive_key="condition",
+        ctrl_drug_name="DMSO",
+        default_h5ad="gbm_hvgenes_scFM_resplit_csr32.h5ad",
+        default_drug_emb="embeddings_lincs_gbm_sci_nips.parquet",
+    ),
 }
 
 
@@ -133,6 +165,20 @@ def load_dataset_and_drugs(
     return adata, d2i, drug_emb
 
 
+def infer_ood_cell_types(adata: sc.AnnData, cfg: DatasetConfig, split_key: str) -> set:
+    """Return unseen (OOD) cell types: present in 'ood' with zero treated cells in 'train'.
+
+    Matches classic cell-type splits (`split`, `split2`, `split3`) identically and also handles
+    dual zero-shot splits (`split_drugs*`) where seen cell types appear in `ood` under unseen drugs.
+    """
+    sp_vals = adata.obs[split_key].astype(str).values
+    ctrl_vals = adata.obs[cfg.control_key].values == 1
+    ct_vals = adata.obs[cfg.celltype_key].astype(str).values
+    ood_all_cts = set(np.unique(ct_vals[sp_vals == "ood"]).tolist())
+    train_trt_cts = set(np.unique(ct_vals[(sp_vals == "train") & (~ctrl_vals)]).tolist())
+    return ood_all_cts - train_trt_cts
+
+
 class StrictZeroShotSampler:
     """
     Group-balanced single-cell perturbation sampler enforcing STRICT zero-shot evaluation:
@@ -170,7 +216,7 @@ class StrictZeroShotSampler:
         drug_vals = obs[cfg.perturbation_key].values
         dose_vals = obs[cfg.dose_key].values
 
-        ood_cts = set(np.unique(ct_vals[sp_vals == "ood"]))
+        ood_cts = infer_ood_cell_types(adata, cfg, split_key)
         print("[%s | %s] OOD cell types: %s | strict_ood=%s" % (cfg.name, split_key, sorted(ood_cts), strict_ood), flush=True)
 
         # Control pools per covariate (e.g., type_donor on NeurIPS, cell_type on SciPlex3)
@@ -311,7 +357,7 @@ def compute_manifold_centroids(
     cts = adata.obs[cfg.celltype_key].values
     fm = np.asarray(adata.obsm[cfg.fm_key], dtype=np.float32)
 
-    ood_cts = set(np.unique(cts[sp_vals == "ood"])) if strict_ood else set()
+    ood_cts = infer_ood_cell_types(adata, cfg, split_key) if strict_ood else set()
     centroids = []
     for ct in sorted(np.unique(cts[sp_vals == "train"])):
         if ct in ood_cts:
@@ -339,7 +385,7 @@ def fit_train_pca(
     rng = np.random.default_rng(seed)
     sp_vals = adata.obs[split_key].values
     cts = adata.obs[cfg.celltype_key].values
-    ood_cts = set(np.unique(cts[sp_vals == "ood"])) if strict_ood else set()
+    ood_cts = infer_ood_cell_types(adata, cfg, split_key) if strict_ood else set()
 
     pos = np.where((sp_vals == "train") & (~np.isin(cts, list(ood_cts))))[0]
     if len(pos) > max_cells:

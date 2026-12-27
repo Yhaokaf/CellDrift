@@ -13,6 +13,8 @@ venv/
 data/
 outputs/
 _cache/
+tex_write/
+*.tar.gz
 *.h5ad
 *.pt
 *.pth
@@ -23,6 +25,15 @@ _cache/
 *.parquet
 *.csv
 !results/baselines/summary_*.csv
+!results/dual_zeroshot/*.csv
+!results/k562_drug_screening/ranking_*.csv
+!results/tahoe_plate3/*.csv
+!results/ablations/*.csv
+!results/gbm/*.csv
+!results/pbmc_bench/*.csv
+results/k562_drug_screening/gsea_csv/
+results/k562_drug_screening/preds/
+*_per_group.csv
 *.log
 
 # OS / IDE

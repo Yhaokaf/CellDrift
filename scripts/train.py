@@ -37,6 +37,8 @@ def parse_args():
     ap.add_argument("--stage1-steps", type=int, default=500)
     ap.add_argument("--stage2-steps", type=int, default=2500)
     ap.add_argument("--save-ckpt", action="store_true", help="Save self-describing .pt model checkpoint.")
+    ap.add_argument("--save-per-group", action="store_true", help="Save per-group evaluation CSVs.")
+    ap.add_argument("--eval-splits", nargs="+", default=["iid", "ood"], choices=["iid", "ood"])
     ap.add_argument("--run-clean-deg", action="store_true", help="Also run 5-protocol biological DEG audit.")
     ap.add_argument("--device", default="cuda")
     return ap.parse_args()
@@ -103,7 +105,7 @@ def main():
     def pred_fn(X_c, FM_c, drug, dose, ct):
         return model.predict_pool(X_c, FM_c, d2i[drug], dose, device=device, use_flow=True, steps=4)
 
-    summary, _ = evaluator.evaluate(pred_fn, splits=("iid", "ood"))
+    summary, per_group_dfs = evaluator.evaluate(pred_fn, splits=tuple(args.eval_splits))
     summary.update(train_stats)
     summary["seed"] = args.seed
     summary["dataset"] = args.dataset
@@ -120,6 +122,9 @@ def main():
     os.makedirs(args.out_dir, exist_ok=True)
     stem = "celldrift_%s_%s_s%d" % (args.dataset, args.split, args.seed)
     save_json(summary, os.path.join(args.out_dir, stem + ".json"))
+    if args.save_per_group:
+        for sp_name, df in per_group_dfs.items():
+            df.to_csv(os.path.join(args.out_dir, f"{stem}_{sp_name}_per_group.csv"), index=False)
     if args.save_ckpt:
         model.save_checkpoint(
             os.path.join(args.out_dir, stem + ".pt"),

@@ -35,6 +35,7 @@ if str(CELLDRIFT_ROOT) not in sys.path:
 from celldrift.data import (  # noqa: E402
     DATASET_PRESETS,
     DatasetConfig,
+    infer_ood_cell_types,
     load_dataset_and_drugs,
 )
 from celldrift.metrics import (  # noqa: E402
@@ -47,6 +48,8 @@ from celldrift.utils import print_summary_table, save_json, set_seed  # noqa: E4
 CONCERT_BASELINE_ROOT = Path("/home/lihx/concert/baseline")
 DEFAULT_DATA_DIRS = (
     CELLDRIFT_ROOT / "data",
+    CELLDRIFT_ROOT / "data" / "tahoe100m",
+    CELLDRIFT_ROOT / "data" / "crisp_extra",
     Path("/home1/lihx/CRISP/data"),
 )
 DEFAULT_OUT_DIR = CELLDRIFT_ROOT / "results" / "baselines"
@@ -220,7 +223,7 @@ def get_strict_train_indices(
     """
     sp_vals = adata.obs[split_key].astype(str).values
     cts = adata.obs[cfg.celltype_key].astype(str).values
-    ood_cts = sorted(set(np.unique(cts[sp_vals == "ood"]).tolist()))
+    ood_cts = sorted(infer_ood_cell_types(adata, cfg, split_key))
     train_mask = sp_vals == "train"
     leaked_mask = train_mask & np.isin(cts, ood_cts)
     n_leaked = int(leaked_mask.sum())

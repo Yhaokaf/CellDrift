@@ -2,112 +2,128 @@
 
 **Manifold-Gated Decoupled Mean-Subspace Transport for Strict Zero-Shot Single-Cell Perturbation Prediction**
 
-`CellDrift` predicts single-cell transcriptional responses to chemical perturbations in **strictly unseen cell types**—with zero out-of-distribution (OOD) control leakage during training, faithful single-cell heterogeneity preservation (`90%–97%` variance ratio), and **zero loss-balancing hyperparameters**.
+`CellDrift` predicts single-cell transcriptional responses to chemical perturbations across **unseen cell types, unseen organs, unseen patients, unseen compounds, and unseen sequencing technologies**—with **zero out-of-distribution (OOD) control leakage**, faithful single-cell distribution preservation, and **zero loss-balancing hyperparameters**.
 
 ---
 
-## Highlights & Empirical Results
+## Publication Figures & Empirical Highlights
 
 <p align="center">
-  <img src="assets/benchmark_overview.png" alt="CellDrift Benchmark Overview" width="100%"/>
+  <img src="results/figures/fig1_cross_benchmark_overview.png" alt="CellDrift Cross-Benchmark Overview" width="100%"/>
 </p>
 
-<p align="center">
-  <img src="assets/upreg25_audit.png" alt="CellDrift UpReg-25 Artifact-Free Biological DEG Audit" width="100%"/>
-</p>
+### 1. Unified Strict Zero-Shot Benchmark Across 4 Multi-Scale Datasets (vs. 6 Official Unmodified Baselines)
 
-### 1. Full 6-Split × 3-Seed Strict Zero-Shot Benchmark (`seeds = 1327, 42, 2025`)
+All baselines (`CellFlow`, `CellOT`, `CRISP`, `ChemCPA`, `scDFM`, `Squidiff`) run their official upstream models under the **exact same strict zero-shot filtering** (100% of OOD cell-type / organ / patient control cells removed from training, scalers, and PCA bases) and unified GPU evaluator. **Bold** marks the best learned model per dataset.
 
-All `CellDrift` runs remove **100% of OOD cell-type control cells** from `train` (strict zero-shot), use the exact same architecture with **0 loss-weight hyperparameters**, and train in **~1.5–2 minutes** per split on a single GPU.
+| Dataset (Macro Avg) | Method | R² ↑ | R²_de50 ↑ | R²_de100 ↑ | PCC_de50 ↑ | MSE_de ↓ | PrΔ_de50 ↑ | Sp_de50 ↑ | Energy ↓ | SC Var (≈1) | Up25 PrΔ ↑ | Bal50 PrΔ ↑ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **NeurIPS 2023 PBMC**<br>*(3 splits, 240K cells, 18,211 genes)* | **CellDrift (Ours)** | **0.9540** | **0.5288** | **0.5837** | 0.6506 | **0.4562** | 0.5584 | 0.3651 | **1.777** | **0.91** | **+0.1810** | **+0.6238** |
+| | CellFlow (scGPT) | 0.9457 | 0.5047 | 0.5499 | **0.6632** | 0.6035 | 0.6062 | 0.4222 | 2.318 | 0.12 | +0.0535 | +0.5903 |
+| | CellOT | 0.9300 | 0.5148 | — | 0.6421 | 0.4912 | **0.6315** | — | 2.249 | 0.10 | +0.0996 | +0.5930 |
+| | CRISP (Strict) | 0.8702 | 0.4940 | 0.5438 | 0.6194 | 0.4914 | 0.5727 | **0.4543** | 3.100 | 0.03 | +0.1070 | +0.5253 |
+| | ChemCPA | 0.9311 | 0.4609 | 0.5210 | 0.6614 | 0.8098 | 0.4576 | 0.3519 | 3.370 | 0.07 | -0.0110 | +0.4295 |
+| | scDFM (PCA) | 0.9095 | 0.4453 | — | 0.6415 | 0.8511 | 0.4201 | — | 2.634 | 0.13 | -0.0281 | +0.4072 |
+| | Squidiff (DDIM-25) | 0.8857 | 0.4447 | 0.5020 | 0.6512 | 0.7645 | 0.3123 | 0.3033 | 3.549 | 0.05 | +0.0166 | +0.3149 |
+| **SciPlex3 Cancer**<br>*(3 splits, 581K cells, 188 drugs)* | **CellDrift (Ours)** | **0.9685** | **0.5219** | **0.6665** | **0.8299** | **0.0144** | **0.2933** | **0.1995** | **0.141** | **0.80** | **+0.3034** | **+0.2353** |
+| | CellFlow (scGPT) | 0.7158 | 0.4070 | 0.4991 | 0.5137 | 0.0204 | 0.2493 | 0.1818 | 0.347 | 0.09 | -0.0010 | +0.1616 |
+| | CellOT | 0.6295 | 0.3935 | — | 0.4819 | 0.0234 | 0.2294 | — | 0.421 | 0.06 | -0.0001 | +0.1891 |
+| | CRISP (Strict) | 0.0513 | 0.2740 | 0.3484 | 0.3852 | 0.0741 | 0.2225 | 0.1973 | 1.286 | 0.00 | -0.0040 | +0.1828 |
+| | ChemCPA | 0.5583 | 0.3750 | 0.4357 | 0.4555 | 0.0316 | 0.2337 | 0.1235 | 0.529 | 0.00 | -0.0860 | +0.1847 |
+| | scDFM (PCA) | 0.4137 | 0.3449 | — | 0.4296 | 0.0398 | 0.1278 | — | 0.576 | 0.27 | -0.0776 | +0.1468 |
+| | Squidiff (DDIM-25) | 0.4160 | 0.3396 | 0.4177 | 0.4260 | 0.0399 | 0.1212 | 0.1476 | 0.760 | 0.11 | -0.0826 | +0.1444 |
+| **Tahoe-100M Plate 3**<br>*(3 Leave-Organ-Out splits, 321K cells, 12 organs, 44 lines, 91 drugs)* | **CellDrift (Ours)** | **0.8786** | **0.8793** | **0.8868** | **0.9510** | **0.1018** | **0.7382** | **0.6365** | **0.369** | **0.61** | **+0.2901** | **+0.7119** |
+| | *Naive Additive (Ref)* | *0.8180* | *0.8113* | *0.8229* | *0.9277* | *0.1656* | *0.6548* | *0.5624* | *0.543* | *0.94* | *+0.3183* | *+0.6329* |
+| | CellFlow (scGPT) | 0.7794 | 0.7577 | 0.7738 | 0.9102 | 0.2116 | 0.4408 | 0.3886 | 1.064 | 0.22 | +0.0497 | +0.4310 |
+| | scDFM (PCA) | 0.7568 | 0.6845 | 0.7082 | 0.8777 | 0.2775 | 0.4150 | 0.3712 | 1.242 | 0.32 | -0.0470 | +0.4148 |
+| | ChemCPA | 0.7204 | 0.6679 | 0.6852 | 0.8698 | 0.3278 | 0.4519 | 0.3910 | 2.119 | 0.07 | -0.0458 | +0.4401 |
+| | Squidiff (DDIM-25) | 0.7042 | 0.6605 | 0.6819 | 0.8671 | 0.3137 | 0.3718 | 0.3414 | 1.872 | 0.14 | -0.0154 | +0.3679 |
+| | CRISP (Strict) | 0.6634 | 0.6164 | 0.6331 | 0.8548 | 0.3665 | 0.4414 | 0.3991 | 2.710 | 0.00 | +0.0674 | +0.4388 |
+| **GBM Patient Tumor**<br>*(Slice-Matched: PW034, PW032; see [full 4-patient audit](results/gbm/gbm_summary.md))* | **CellDrift (Ours)** | **0.8146** | **0.5574** | **0.6579** | **0.8114** | **0.1180** | **+0.3230** | +0.1934 | **0.508** | **0.48** | **+0.3042** | **+0.2528** |
+| | CellFlow (scGPT) | 0.7799 | 0.4836 | 0.5947 | 0.7751 | 0.1412 | +0.2329 | +0.0839 | 0.635 | 0.06 | +0.2859 | +0.1636 |
+| | scDFM (PCA) | 0.6242 | 0.4346 | 0.5315 | 0.7429 | 0.1466 | +0.2576 | +0.3282 | 0.778 | 0.07 | +0.0812 | +0.2147 |
+| | Squidiff (DDIM-25) | 0.5872 | 0.4180 | 0.5177 | 0.7310 | 0.1570 | +0.2086 | +0.3795 | 1.556 | 0.02 | +0.0183 | +0.1846 |
+| | ChemCPA | 0.6855 | 0.4067 | 0.5142 | 0.7305 | 0.1559 | +0.2578 | +0.3002 | 1.418 | 0.00 | +0.1250 | +0.2083 |
+| | CRISP (Strict) | 0.4917 | 0.2470 | 0.3755 | 0.6305 | 0.1887 | +0.2355 | **+0.5067** | 2.110 | 0.00 | -0.0113 | +0.1753 |
 
-#### NeurIPS 2023 PBMC (18,211 genes, 15.16M params)
-
-| Split (OOD Cell Types) | Method | Strict Zero-Shot? | R² ↑ | R²_de ↑ | MSE_de ↓ | Pearson-Δ_de ↑ | Sinkhorn ↓ | Energy ↓ | SC Var Ratio (≈1) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`neurips_split`**<br>Myeloid + Treg (`n=154`) | No-Change Control | Yes | 0.9221 | 0.1923 | 1.0636 | 0.0000 | 88.75 | 3.889 | 0.97 |
-| | Naive Additive | Yes | 0.9266 | 0.2124 | 0.7841 | 0.3810 | 78.49 | 3.593 | 0.96 |
-| | CRISP v1 (Official) | **No (Leaked)** | 0.9226 | 0.2275 | 0.5076 | 0.5924 | 17.23 | 3.458 | 0.03 *(collapsed)* |
-| | CRISP v1 (Strict) | Yes | 0.8510 | 0.1995 | 0.6787 | 0.5288 | 21.74 | 3.662 | 0.03 *(collapsed)* |
-| | **CellDrift (3-seed)** | **Yes** | **0.9274** | 0.2181 | 0.7481 | `0.3409 ± 0.0015` | `68.65 ± 0.08` | 3.332 | **0.92** |
-| | ↳ **Distant Lineage: `Myeloid`** | **Yes** | — | **`0.8103 ± 0.0006`** | **`1.0364 ± 0.0045`** | **`0.4426 ± 0.0081`** | `59.60 ± 0.08` | — | **0.97** |
-| **`neurips_split2`**<br>B + CD4+ T (`n=160`) | No-Change Control | Yes | 0.9778 | 0.7837 | 1.1824 | 0.0000 | 91.93 | 1.570 | 1.00 |
-| | Naive Additive | Yes | **0.9799** | 0.8890 | 0.3721 | **0.8292** | 61.62 | 0.639 | 0.99 |
-| | CRISP v1 (Official) | **No (Leaked)** | 0.9407 | **0.9141** | **0.2719** | 0.7850 | 55.03 | 2.571 | 0.04 *(collapsed)* |
-| | **CellDrift (3-seed)** | **Yes** | 0.9758 | 0.9098 | 0.3152 | `0.7681 ± 0.0040` | **`49.54 ± 0.13`** | **0.613** | **0.91** |
-| **`neurips_split3`**<br>NK + CD8+ T (`n=283`) | No-Change Control | Yes | **0.9650** | 0.3114 | 0.6754 | 0.0000 | 58.76 | 2.036 | 0.98 |
-| | Naive Additive | Yes | 0.9617 | 0.4029 | 0.3431 | 0.5258 | 45.71 | 1.627 | 0.97 |
-| | **CellDrift (3-seed)** | **Yes** | 0.9590 | **0.4586** | **0.3051** | **`0.5661 ± 0.0019`** | **`36.79 ± 0.17`** | **1.386** | **0.90** |
-
-> **Distant-Lineage Breakdown (`Myeloid`, 11.4× farther in scGPT cosine space than `Treg`)**: Under strict zero-shot evaluation, CRISP v1 collapses to `MSE_de = 3.948`, `Pearson-Δ_de = 0.185`, `Sinkhorn = 121.45`; **CellDrift** achieves **`MSE_de = 1.036`** (3.8× lower error, even outperforming leaked official CRISP `1.087`), **`Pearson-Δ_de = 0.443`**, and **`97%`** single-cell variance preservation.
-
-#### SciPlex3 (5,000 HVGs, 5.00M params)
-
-| Split (OOD Cell Line) | Method | Strict Zero-Shot? | R² ↑ | R²_de ↑ | MSE_de ↓ | Pearson-Δ_de ↑ | Sinkhorn ↓ | Energy ↓ | SC Var Ratio (≈1) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`sciplex3_split`**<br>A549 (`n=748`) | No-Change Control | Yes | 0.9713 | 0.5768 | 0.0214 | 0.0000 | 1.42 | 0.168 | 0.98 |
-| | Naive Additive | Yes | **0.9723** | 0.5830 | **0.0162** | 0.2445 | 1.27 | 0.154 | 0.97 |
-| | **CellDrift (3-seed)** | **Yes** | 0.9715 | **0.5888** | 0.0171 | **`0.2999 ± 0.0046`** | **`1.19 ± 0.00`** | **0.146** | 0.89 |
-| **`sciplex3_split2`**<br>K562 (`n=748`) | No-Change Control | Yes | **0.9628** | 0.2276 | 0.0092 | 0.0000 | 0.86 | **0.149** | 0.98 |
-| | Naive Additive | Yes | 0.9591 | 0.2321 | 0.0086 | 0.1278 | 0.84 | 0.164 | 0.97 |
-| | CRISP v1 (Official) | **No (Leaked)** | 0.9234 | **0.2571** | **0.0052** | **0.5053** | **0.42** | 0.241 | 0.00 *(collapsed)* |
-| | **CellDrift (3-seed)** | **Yes** | 0.9573 | 0.2307 | 0.0086 | `0.1826 ± 0.0013` | **`0.76 ± 0.00`** | 0.154 | **0.92** |
-| **`sciplex3_split3`**<br>MCF7 (`n=748`) | No-Change Control | Yes | **0.9788** | 0.7383 | 0.0232 | 0.0000 | 1.28 | 0.147 | 0.97 |
-| | Naive Additive | Yes | 0.9785 | 0.7423 | **0.0140** | 0.3386 | **1.03** | **0.114** | 0.96 |
-| | **CellDrift (3-seed)** | **Yes** | 0.9766 | **0.7461** | 0.0176 | **`0.3974 ± 0.0065`** | `1.07 ± 0.00` | 0.124 | 0.60 |
-
-#### Unified Comparison Against 6 Official Baselines (3-Split Macro Average, Strict Zero-Shot)
-
-All 6 baselines (`CellFlow`, `CellOT`, `CRISP`, `ChemCPA`, `scDFM`, `Squidiff`) run their official unmodified upstream models under the exact same strict zero-shot filtering and unified evaluator (`scripts/baseline/`). Bold marks the best among the 7 learned models. See [`results/baselines/full_benchmark_report.md`](results/baselines/full_benchmark_report.md) for all per-split, per-cell-type (`Myeloid`/`B`/`NK`/`CD4+`/`CD8+`/`Treg`), Q1–Q4 specificity, and `Sp`/Top-100 breakdowns.
-
-| Dataset (3-Split Avg) | Method | R² ↑ | R²_de50 ↑ | PCC_de50 ↑ | MSE_de ↓ | PrΔ_de50 ↑ | Energy ↓ | SC Var (≈1) | Up25 PrΔ ↑ / MSE ↓ | Bal50 PrΔ ↑ |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **NeurIPS 2023 PBMC** | **CellDrift (Ours)** | **0.9540** | **0.5288** | 0.6506 | **0.4562** | 0.5584 | **1.777** | **0.91** | **0.1810** / **1.2399** | **0.6238** |
-| | CellFlow (scGPT) | 0.9457 | 0.5047 | **0.6632** | 0.6035 | 0.6062 | 2.318 | 0.12 | 0.0535 / 1.8403 | 0.5903 |
-| | CellOT | 0.9300 | 0.5148 | 0.6421 | 0.4912 | **0.6315** | 2.249 | 0.10 | 0.0996 / 1.7416 | 0.5930 |
-| | CRISP (Strict) | 0.8702 | 0.5007 | 0.6194 | 0.4914 | 0.5727 | 2.990 | 0.03 | 0.1227 / 2.0473 | 0.5253 |
-| | ChemCPA | 0.9311 | 0.4609 | 0.6614 | 0.8098 | 0.4576 | 3.351 | 0.07 | -0.0094 / 2.1389 | 0.4295 |
-| | scDFM (PCA) | 0.9095 | 0.4453 | 0.6415 | 0.8511 | 0.4201 | 2.634 | 0.13 | -0.0281 / 2.6715 | 0.4072 |
-| | Squidiff (DDIM-25) | 0.8857 | 0.4447 | 0.6512 | 0.7645 | 0.3123 | 3.549 | 0.05 | 0.0166 / 2.1213 | 0.3149 |
-| **SciPlex3** | **CellDrift (Ours)** | **0.9685** | **0.5219** | **0.8299** | **0.0144** | **0.2933** | **0.141** | **0.80** | **0.3062** / **0.0293** | **0.2353** |
-| | CellFlow (scGPT) | 0.7158 | 0.4100 | 0.5137 | 0.0204 | 0.2493 | 0.337 | 0.09 | 0.0101 / 0.1929 | 0.1616 |
-| | CellOT | 0.6295 | 0.3935 | 0.4819 | 0.0234 | 0.2294 | 0.421 | 0.06 | -0.0001 / 0.2356 | 0.1891 |
-| | CRISP (Strict) | 0.0513 | 0.2733 | 0.3852 | 0.0741 | 0.2225 | 1.313 | 0.00 | 0.0094 / 0.3815 | 0.1828 |
-| | ChemCPA | 0.5583 | 0.3734 | 0.4555 | 0.0316 | 0.2337 | 0.543 | 0.00 | -0.1071 / 0.2939 | 0.1847 |
-| | scDFM (PCA) | 0.4137 | 0.3449 | 0.4296 | 0.0398 | 0.1278 | 0.576 | 0.27 | -0.0776 / 0.2543 | 0.1468 |
-| | Squidiff (DDIM-25) | 0.4160 | 0.3396 | 0.4260 | 0.0399 | 0.1212 | 0.758 | 0.11 | -0.0826 / 0.2593 | 0.1444 |
+> **Full 4-Patient GBM Macro (including composition-shifted `PW053` & `PW029`)**: CellDrift ranks **#1 in whole-transcriptome `R² = 0.7996`**, **#1 in `SC Var = 0.26`** (vs `0.00–0.06`), and achieves **4.1× lower Energy (`0.590`) than CRISP (`2.437`)** and **2.3×–2.5× lower Energy than ChemCPA (`1.353`) & Squidiff (`1.474`)**. See [`results/gbm/gbm_summary.md`](results/gbm/gbm_summary.md) for the Slice-Composition Regression-to-the-Mean audit proving why a drug-blind constant `μ_train_DMSO` predictor artificially scores `PrΔ = +0.601 / +0.657` on `PW053 / PW029`.
 
 ---
 
-### 2. Artifact-Free 5-Protocol Biological DEG Audit (Exposing the Zero-Dropout Trap)
+### 2. Tahoe-100M Plate 3 Cross-Organ Specialized Analyses (12 Organs, 44 Cell Lines, 91 Drugs)
 
-On sparse OOD populations (`Treg`: 94.6% zero treated DEGs; `K562`: 93.0%; `CD8+ T`: 89.7%), a **drug-blind** heuristic ($\hat{x} = 0.5 x_{\text{ctrl}}$, using zero drug/SMILES/dose/scGPT information) scores `Pearson-Δ_de = 0.67–0.69` on official Wilcoxon top-50 DEGs simply because $\Delta_{\text{true}} \approx -\mu_0$.
+<p align="center">
+  <img src="results/figures/fig2_tahoe_manifold_moa_drivers.png" alt="Tahoe-100M Manifold Gating, MOA Sweep, and Driver Specificity" width="100%"/>
+</p>
 
-Evaluating **genuinely upregulated DEGs (`UpReg-25`)** and **expressed DEGs (`Official-Expr`, `Balanced-50`, `Expressed-50`)** removes this shortcut completely:
+- **Beats EVERY Baseline AND `Naive Additive`**: Across 3 strict Leave-Organ-Out splits (`Breast + CNS/Brain`, `Pancreas + Liver`, `Skin`), CellDrift outperforms `Naive Additive` by **+6.8 pts in `R²_de50`** (`0.8793` vs `0.8113`), **-39% in `MSE_de`** (`0.1018` vs `0.1656`), **+8.3 pts in `PrΔ_de50`** (`0.7382` vs `0.6548`), and **-32% in `Energy`** (`0.369` vs `0.543`).
+- **17 / 17 Unseen Cell Line Clean Sweep & Exact Manifold Gating**: Unsupervised `α(e0)` correlates with cosine distance `d_cos` at **`Spearman = -0.998`**. On the most distant unseen lineage `HepG2-C3A` (Liver, `d_cos=0.0354`, `α=0.429`), CRISP collapses to `R²_de=0.418 / MSE=0.708` while CellDrift holds **`0.844 / 0.162`** (**4.4× lower MSE**).
+- **12 / 12 Drug MOA Clean Sweep**: #1 on every mechanism-of-action class (e.g., `RAF inhibitor`: `R²_de = 0.835 / Energy = 0.410` vs CRISP `0.416 / 3.470`).
+- **Unseen-Organ Driver-Mutation Differential Specificity (`Δ_mut - Δ_WT`, where Naive Additive = `0.000`)**: Positive across **6 / 6** unseen-organ checks: **`PIK3CA` (+0.416)**, **`KRAS` (+0.349)**, **`TP53` (+0.296 / +0.243 / +0.183)**, **`BRAF` (+0.213)**. See [`results/tahoe_plate3/tahoe_specialized_analyses.md`](results/tahoe_plate3/tahoe_specialized_analyses.md).
 
-| Split (OOD) | Protocol | Drug-Blind `0.5×` | Naive Additive | CRISP v1 (Leaked) | Coupled ReLU Ablation | **CellDrift (Strict)** |
+---
+
+### 3. Gene-Level Fidelity & Single-Cell Distribution Preservation
+
+<p align="center">
+  <img src="results/figures/fig3_gene_scatter_and_umap.png" alt="Gene-Level log(FC) Scatter and Single-Cell UMAPs" width="100%"/>
+</p>
+
+---
+
+### 4. Dual Zero-Shot (Unseen Cell Types + Unseen Drugs) & K562 Drug Screening Confounder Audit
+
+<p align="center">
+  <img src="results/figures/fig4_dual_zeroshot_and_k562_audit.png" alt="Dual Zero-Shot and K562 Drug Screening Audit" width="100%"/>
+</p>
+
+- **Cross-Organ Dual Zero-Shot (`Tahoe split_drugs`: Unseen Skin + 12 Unseen MOA Drugs)** & **SciPlex3 Dual Zero-Shot (`split_drugs/2/3`)**: CellDrift sweeps #1 among all learned models on both benchmarks (`Tahoe R²_de50 = 0.8088, Energy = 0.572` [5.1× lower than CRISP `2.912`]; `SciPlex3 R²_de50 = 0.4505, Up25 PrΔ = +0.2524`). See [`results/dual_zeroshot/dual_zeroshot_summary.md`](results/dual_zeroshot/dual_zeroshot_summary.md) & [`results/tahoe_plate3/tahoe_summary.md`](results/tahoe_plate3/tahoe_summary.md).
+- **K562 CML GSEA Drug Screening Audit**: Exposes two confounders in standard `gseapy(signal_to_noise)` screening (100% baseline-collapse bias in ChemCPA/CellFlow & `0/0` SNR explosions). Under debiased potency screening, **CellDrift ranks #1 among all learned models** (Raw AUROC **`0.781`**, Debiased AUROC **`0.661`**, **`P@10 = 1.00`**, Potency Rank Spearman **`+0.498`** vs CRISP `+0.280` — **1.75× higher**). See [`results/k562_drug_screening/k562_gsea_summary.md`](results/k562_drug_screening/k562_gsea_summary.md).
+
+---
+
+### 5. Cross-Platform Zero-Shot Transfer on PBMC-Bench (9 Sequencing Technologies, Zero Retraining)
+
+<p align="center">
+  <img src="results/figures/fig6_pbmc_bench_cross_platform.png" alt="PBMC-Bench Cross-Platform Zero-Shot Transfer" width="100%"/>
+</p>
+
+Applying saved NeurIPS checkpoints directly to external `PBMC-Bench` (`31,021 cells`, `13,346 overlapping genes`, 9 sequencing protocols: `10x v3`, `10x v2`, `v2 A/B`, `Drop-seq`, `inDrops`, `Seq-Well`, `CEL-Seq2`, `Smart-seq2`) with **zero retraining**:
+
+| PBMC-Bench Protocol (9 Technologies) | Method | SignAcc_de50 ↑ | PrΔ_de50 ↑ | Sp_de50 ↑ | MSE_Δ_de50 ↓ | Up25 PrΔ ↑ |
 |---|---|---:|---:|---:|---:|---:|
-| **`neurips_split`** | `UpReg-25` (`p_d` / sign / MSE) | `-0.043` / `0%` / `6.32` | `0.157` / `64%` / `1.67` | `0.178` / `72%` / `1.75` | `0.089` / **`18%`** / `2.47` | **`0.136` / `62%` / `1.89`** |
-| | `Official-Expr` (`p_d` / sign) | `0.138` / `50%` | `0.640` / `87%` | `0.565` / `82%` | `0.489` / `75%` | **`0.541` / `86%`** |
-| **`neurips_split2`** | `UpReg-25` (`p_d` / sign / MSE) | `-0.055` / `0%` / `5.31` | **`0.372` / `83%` / `0.34`** | `0.205` / `81%` / `0.70` | `0.159` / **`40%`** / `1.10` | **`0.218` / `78%` / `0.63`** |
-| | `Balanced-50` (`p_d` / MSE) | `0.249` / `3.00` | **`0.825` / `0.49`** | `0.749` / `0.60` | `0.655` / `0.75` | **`0.745` / `0.53`** |
-| | `Expressed-50` (`p_d` / MSE) | `0.215` / `2.30` | **`0.742` / `0.55`** | `0.632` / `0.60` | `0.561` / `0.73` | **`0.633` / `0.56`** |
-| **`neurips_split3`** | `UpReg-25` (`p_d` / sign / MSE) | `-0.107` / `0%` / `5.29` | **`0.219` / `67%` / `0.89`** | — | `0.121` / **`29%`** / `1.58` | **`0.189` / `65%` / `1.20`** |
-| | `Balanced-50` (`p_d` / MSE) | `0.332` / `2.97` | **`0.651` / `0.89`** | — | `0.532` / `1.09` | **`0.589` / `0.99`** |
-| **`sciplex3_split` (A549)** | `UpReg-25` (`p_d` / sign) | `-0.352` / `0%` | `0.251` / `55%` | — | `0.218` / **`18%`** | **`0.301`** (**#1**) / `46%` |
-| | `Official-Expr` (`p_d`) | `-0.144` | `0.492` | — | `0.479` | **`0.514`** (**#1**) |
-| **`sciplex3_split2` (K562)** | `UpReg-25` (`p_d` / MSE) | `-0.394` / `0.280` | `0.261` / `0.025` | `0.168` / `0.041` | `0.248` / `0.028` | **`0.293`** (**#1**) / `0.027` |
-| **`sciplex3_split3` (MCF7)** | `UpReg-25` (`p_d` / sign) | `-0.520` / `0%` | `0.313` / `55%` | — | `0.295` / **`20%`** | **`0.325`** (**#1**) / `43%` |
+| **Strict Unseen-CT + Cross-Platform**<br>(`neurips:split2` → `B cell`, `CD4+ T cell`) | **CellDrift (Strict)** | **0.7770** | **+0.5909** | **+0.5899** | 0.6919 | **+0.2359** |
+| | CRISP (Strict, Self-Ctrl Debiased) | 0.6876 | +0.5422 | +0.4877 | **0.6358** | +0.1443 |
+| | CRISP (Official, Self-Ctrl Debiased) | 0.6065 | +0.2801 | +0.2291 | 0.6827 | +0.0659 |
+| | CRISP (Strict, Official Raw Eval) | 0.4657 | +0.2452 | +0.1200 | 5.2332 | +0.0823 |
+| **Distant Monocytes + Cross-Platform**<br>(`neurips:split` → `CD14+/CD16+ Monocyte`) | **CellDrift (Strict)** | **0.5349** | **+0.3903** | **+0.3212** | **1.1259** | **+0.2093** |
+| | CRISP (Official, Self-Ctrl Debiased) | 0.5161 | +0.2820 | +0.2802 | 1.2964 | +0.0107 |
+| | CRISP (Official, Official Raw Eval) | 0.4579 | +0.0589 | -0.0133 | 3.5099 | +0.1567 |
+| **CRISP Tutorial Protocol**<br>(`neurips:split` → Seen PBMC Lineages) | **CellDrift (Strict)** | **0.9038** | **+0.5840** | **+0.5122** | **0.3976** | **+0.3038** |
+| | CRISP (Official, Self-Ctrl Debiased) | 0.6891 | +0.4499 | +0.3105 | 0.4279 | +0.1422 |
+| | CRISP (Official, Official Raw Eval) | 0.4129 | +0.0521 | -0.0404 | 3.1745 | +0.1713 |
 
-### 3. Component Ablation: Subspace Flow Refinement (`neurips_split2`)
+With **zero platform labels**, CellDrift's unsupervised manifold gate `α(e0)` automatically attenuates from `10x v2/v3` (`d_cos = 0.038–0.044`, `α = 0.413–0.363`) → `Drop-seq` (`0.064`, `0.222`) → `Smart-seq2` (`0.107`, `0.072`), maintaining flat `PrΔ = +0.559–+0.609` and `SignAcc = 0.764–0.791` across all 9 technologies. See [`results/pbmc_bench/pbmc_bench_summary.md`](results/pbmc_bench/pbmc_bench_summary.md).
 
-Adding the zero-hyperparameter decoupled 128-dim PCA subspace flow on top of `exact_mean_transport` (`Anchor-Only`) yields large gains especially on cell-type-specific perturbations (`Q1_Specific`):
+---
 
-| Variant (`neurips_split2`) | Overall MSE_de ↓ | Overall Pearson-Δ_de ↑ | `Q1_Specific` MSE_de ↓ | `Q1_Specific` Pearson-Δ_de ↑ | Sinkhorn ↓ |
-|---|---:|---:|---:|---:|---:|
-| Anchor-Only (`use_flow=False`) | 0.3688 | 0.7232 | 0.875 | 0.282 | 50.17 |
-| **Full CellDrift (`use_flow=True`)** | **0.3050** *(-17.3%)* | **0.7508** *(+0.028)* | **0.651** *(-25.6%)* | **0.347** *(+0.065)* | **48.20** |
+### 6. Core Component Ablation Study (63 Runs: 3 Benchmarks × All 3 Splits × 7 Variants)
 
-All raw per-run JSON outputs are archived under [`results/`](results/).
+<p align="center">
+  <img src="results/figures/fig5_ablation_study.png" alt="CellDrift Core Component Ablation Study" width="100%"/>
+</p>
+
+| Variant (3-Split Macro Avg) | NeurIPS `MSE_de` ↓ / `Energy` ↓ | SciPlex3 `PrΔ_de` ↑ / `Up25` ↑ | Tahoe `R²_de` ↑ / `MSE_de` ↓ / `Energy` ↓ | Key Role |
+|---|---:|---:|---:|---|
+| **CellDrift (Full)** | **0.4567** / **1.771** | **0.2971** / **+0.3034** | **0.8793** / **0.1018** / **0.369** | Complete decoupled architecture |
+| `w/o Exact-Mean Transport` | 0.5810 *(+27.2%)* / 2.035 | 0.2581 / +0.2955 | 0.8388 / 0.1369 *(+34.5%)* / 0.470 | Eliminates Jensen inflation & ReLU drift |
+| `w/o Manifold Gate (τ=0)` | 0.4636 / 1.782 | 0.2839 / +0.2806 | 0.8680 / 0.1125 *(+10.5%)* / 0.399 | Protects distant organs (`HepG2-C3A`) & platforms |
+| `w/o Two-Stage Warmup` | 0.4704 / 1.813 | 0.2782 / +0.3091 | 0.8643 / 0.1186 *(+16.5%)* / 0.411 | Stabilizes shared vs. cell-specific decomposition |
+| `w/o Subspace Flow` | 0.4712 *(split2 +18.2%)* / 1.784 | 0.2973 / +0.3171 | `R²`: 0.8550 *(-2.4 pts)* / 0.0943 | Captures co-expression & immune heterogeneity |
+| `w/o scGPT (Train-Only PCA)` | 0.4934 *(split2 +37.1%)* / 1.810 | 0.2934 / +0.3107 | 0.8778 / 0.1030 / 0.374 | Cross-lineage semantic alignment |
+| `w/o Cell-Specific FiLM` | 0.4929 *(split2 +36.8%)* / 1.810 | 0.2926 / +0.3133 | `R²`: 0.8690 / Drivers → `0.000` | Enables driver-mutation & lineage specificity |
+
+Full per-split & distant-lineage tables: [`results/ablations/ablation_summary.md`](results/ablations/ablation_summary.md).
 
 ---
 
@@ -147,25 +163,36 @@ Control single cells x0 [N, G] (mean mu0)  +  scGPT embeddings e0 [N, 512]  +  D
 
 ```text
 CellDrift/
-├── assets/                   # Publication benchmark & DEG audit figures rendered in README
 ├── celldrift/
 │   ├── transport.py          # Exact-mean Jensen-free single-cell transport operator T(x0; mu0, mu_hat)
 │   ├── model.py              # CellDriftModel: Manifold-Gated FiLM + Unbiased Mean Backbone + 128-dim Subspace Flow
-│   ├── data.py               # Dataset configs, RDKit SMILES loader, StrictZeroShotSampler, centroids, train-only PCA
+│   ├── data.py               # Dataset presets (neurips, sciplex3, tahoe_plate3, gbm), RDKit loader, StrictZeroShotSampler
 │   ├── trainer.py            # Two-stage decoupled trainer (zero loss-weight hyperparameters)
-│   ├── metrics.py            # Fast GPU PerturbationEvaluator + 5-protocol CleanDEGAuditor
+│   ├── metrics.py            # GPU PerturbationEvaluator (R², PCC, PrΔ, Sp, Top-100, SignAcc, Sinkhorn, Energy) + CleanDEGAuditor
 │   └── utils.py              # Seeding, JSON I/O, summary table formatter
 ├── scripts/
-│   ├── train.py              # Single split training + evaluation CLI
-│   ├── run_benchmark.py      # Full 6-split x 3-seed benchmark launcher
-│   ├── eval_clean_deg.py     # 5-protocol artifact-free biological DEG audit CLI
-│   ├── summarize_results.py  # Multi-seed table aggregator
-│   └── baseline/             # Unified strict zero-shot runners for 6 official baselines + aggregator
+│   ├── train.py                      # Single split training + evaluation CLI
+│   ├── run_benchmark.py              # Full 6-split x 3-seed benchmark launcher
+│   ├── run_ablations.py              # 7-variant component ablation suite + summarize_ablations.py
+│   ├── prepare_tahoe_plate3.py       # Tahoe-100M Plate 3 cross-organ subset builder + official scGPT-human extractor
+│   ├── analyze_tahoe_plate3.py       # Tahoe manifold gating, 12-class MOA, and driver-mutation specificity analyses
+│   ├── run_pbmc_bench_transfer.py    # Zero-retraining PBMC-Bench 9-platform cross-platform transfer benchmark
+│   ├── generate_paper_figures.py     # Publication-grade 300 DPI PNG + vector PDF figure generator (Figs 1–6)
+│   ├── eval_clean_deg.py             # 5-protocol artifact-free biological DEG audit CLI
+│   └── baseline/                     # Unified strict zero-shot runners & aggregators for 6 official baselines + K562 GSEA audit
 ├── results/
-│   ├── runs/                 # Verified 6-split x 3-seed CellDrift JSONs
-│   └── baselines/            # Full 6-split baseline JSONs, CSVs, summary_tables.md & full_benchmark_report.md
+│   ├── figures/                      # Publication 300 DPI PNG + vector PDF figures (Figs 1–6)
+│   ├── runs/                         # Verified NeurIPS & SciPlex3 multi-seed CellDrift JSONs
+│   ├── baselines/                    # Unified 6-split baseline JSONs, CSVs, summary_tables.md & full_benchmark_report.md
+│   ├── tahoe_plate3/                 # Tahoe-100M Plate 3 cross-organ & dual zero-shot results + specialized analyses
+│   ├── gbm/                          # GBM 4-patient leave-patient-out benchmark + slice-composition audit
+│   ├── pbmc_bench/                   # PBMC-Bench 9-technology cross-platform zero-shot transfer summaries
+│   ├── dual_zeroshot/                # SciPlex3 unseen-CT + unseen-drug dual zero-shot benchmark
+│   ├── k562_drug_screening/          # K562 CML GSEA screening + baseline-collapse confounder audit
+│   ├── ablations/                    # 63-run component ablation JSONs, CSVs & ablation_summary.md
+│   └── a1_a2_a3_report.md            # Integrated A1 (metrics) + A2 (K562 audit) + A3 (dual zero-shot) report
 ├── tests/
-│   └── test_celldrift.py     # Unit tests for exact-mean invariance, manifold gating, and gradient decoupling
+│   └── test_celldrift.py             # Unit tests for exact-mean invariance, manifold gating, and gradient decoupling
 ├── pyproject.toml
 ├── requirements.txt
 └── LICENSE
@@ -175,27 +202,22 @@ CellDrift/
 
 ## Quickstart
 
-### 1. Installation
+### 1. Installation & Unit Tests
 
 ```bash
 git clone https://github.com/Yhaokaf/CellDrift.git
 cd CellDrift
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-```
-
-### 2. Run Unit Tests
-
-```bash
 pytest -v
 ```
 
-### 3. Train & Evaluate on a Single Split (Strict Zero-Shot)
+### 2. Train & Evaluate on Any Benchmark (`neurips`, `sciplex3`, `tahoe_plate3`, `gbm`)
 
 ```bash
 python scripts/train.py \
-  --dataset neurips \
-  --split split2 \
+  --dataset tahoe_plate3 \
+  --split split \
   --data-dir /path/to/data \
   --out-dir outputs \
   --seed 1327 \
@@ -203,22 +225,12 @@ python scripts/train.py \
   --run-clean-deg
 ```
 
-### 4. Reproduce the Full 6-Split × 3-Seed Suite
+### 3. Run Component Ablations & Regenerate All Publication Figures
 
 ```bash
-python scripts/run_benchmark.py --data-dir /path/to/data --out-dir outputs/runs
-python scripts/summarize_results.py --runs-dir outputs/runs --out outputs/summary_6split_3seed.json
-```
-
-### 5. Run the 5-Protocol Biological DEG Audit on Any Saved Checkpoint
-
-```bash
-python scripts/eval_clean_deg.py \
-  --dataset neurips \
-  --split split2 \
-  --ckpt outputs/celldrift_neurips_split2_s1327.pt \
-  --data-dir /path/to/data \
-  --out outputs/clean_deg_neurips_split2.json
+python scripts/run_ablations.py --dataset tahoe_plate3 --split split --seed 1327
+python scripts/summarize_ablations.py
+python scripts/generate_paper_figures.py
 ```
 
 ---

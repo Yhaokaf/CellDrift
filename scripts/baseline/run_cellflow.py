@@ -77,6 +77,34 @@ DATASET_META: Dict[str, Dict[str, str]] = {
         "default_h5ad": "sciplex3_pp_hvgenes_scFM_resplit.h5ad",
         "default_drug_emb": "embeddings_lincs_sciplex3.parquet",
     },
+    "tahoe_plate3": {
+        "control_key": "control",
+        "celltype_key": "cell_type",
+        "pc_cov": "cell_type",
+        "pert_category": "cov_drug_name",
+        "perturbation_key": "condition",
+        "dose_key": "dose_val",
+        "smiles_key": "SMILES",
+        "degs_key": "rank_genes_groups_cov",
+        "fm_key": "X_scGPT",
+        "ctrl_drug_name": "DMSO",
+        "default_h5ad": "tahoe100m_plate3_5khvg_scgpt.h5ad",
+        "default_drug_emb": "rdkit2D_embedding_tahoe_plate3.parquet",
+    },
+    "gbm": {
+        "control_key": "control",
+        "celltype_key": "donor",
+        "pc_cov": "donor",
+        "pert_category": "donor_drug_name",
+        "perturbation_key": "condition",
+        "dose_key": "dose_val",
+        "smiles_key": "SMILES",
+        "degs_key": "rank_genes_groups_cov",
+        "fm_key": "X_scGPT",
+        "ctrl_drug_name": "DMSO",
+        "default_h5ad": "gbm_hvgenes_scFM_resplit_csr32.h5ad",
+        "default_drug_emb": "embeddings_lincs_gbm_sci_nips.parquet",
+    },
 }
 
 
@@ -108,7 +136,12 @@ def resolve_data_paths(dataset: str, data_dir: str | None, h5ad: str | None, dru
     dirs = []
     if data_dir:
         dirs.append(Path(data_dir).expanduser())
-    for d in (CELLDRIFT_ROOT / "data", Path("/home1/lihx/CRISP/data")):
+    for d in (
+        CELLDRIFT_ROOT / "data",
+        CELLDRIFT_ROOT / "data" / "tahoe100m",
+        CELLDRIFT_ROOT / "data" / "crisp_extra",
+        Path("/home1/lihx/CRISP/data"),
+    ):
         if d not in dirs:
             dirs.append(d)
 
@@ -268,7 +301,9 @@ def main():
     de_genes = adata.uns[meta["degs_key"]]
     var_names = adata.var_names
 
-    ood_cts = sorted(set(np.unique(ct_vals[sp_vals == "ood"]).tolist()))
+    ood_all_cts = set(np.unique(ct_vals[sp_vals == "ood"]).tolist())
+    train_trt_cts = set(np.unique(ct_vals[(sp_vals == "train") & (~ctrl_vals)]).tolist())
+    ood_cts = sorted(ood_all_cts - train_trt_cts)
     train_mask = sp_vals == "train"
     leaked_mask = train_mask & np.isin(ct_vals, ood_cts)
     n_leaked = int(leaked_mask.sum())

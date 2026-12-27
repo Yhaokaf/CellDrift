@@ -174,9 +174,9 @@ def main():
         md_lines.append(f"## `{key}` ({desc})")
         md_lines.append("")
         md_lines.append(
-            "| Method | Strict? | Seeds | R² ↑ | R²_de50 ↑ | PCC_de50 ↑ | MSE_de ↓ | PrΔ_de50 ↑ | Sp_de50 ↑ | SignAcc ↑ | Sinkhorn ↓ | Energy ↓ | SC Var (≈1) |"
+            "| Method | Strict? | Seeds | R² ↑ | R²_de50 ↑ | R²_de100 ↑ | PCC_de50 ↑ | PCC_de100 ↑ | MSE_de ↓ | PrΔ_de50 ↑ | Sp_de50 ↑ | SignAcc ↑ | Sinkhorn ↓ | Energy ↓ | SC Var (≈1) |"
         )
-        md_lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        md_lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
 
         for method in sorted(methods_dict.keys(), key=sort_key):
             runs = methods_dict[method]
@@ -210,7 +210,8 @@ def main():
 
             md_lines.append(
                 f"| {method} | {'Yes' if strict_flag else 'No'} | {len(runs)} | "
-                f"{_fmt('r2score')} | {_fmt('r2score_de')} | {_fmt('pearson_de')} | {_fmt('mse_de')} | "
+                f"{_fmt('r2score')} | {_fmt('r2score_de')} | {_fmt('r2score_de100')} | "
+                f"{_fmt('pearson_de')} | {_fmt('pearson_de100')} | {_fmt('mse_de')} | "
                 f"{_fmt('pearson_delta_de', '.4f', True)} | {_fmt('spearman_delta_de')} | {_fmt('sign_acc_de', '.3f')} | "
                 f"{_fmt('sinkhorn_de', '.2f', True)} | {_fmt('energy_de', '.3f')} | "
                 f"{_fmt('var_ratio_all_med', '.2f')} |"
@@ -234,13 +235,16 @@ def main():
                     p_list = [d["protocols"].get(proto) for d in deg_runs if d["protocols"].get(proto)]
                     if not p_list:
                         continue
+                    sp_vals = [p["sp_d_de"] for p in p_list if "sp_d_de" in p]
                     deg_summary[proto] = {
                         "p_d_de": float(np.mean([p["p_d_de"] for p in p_list])),
+                        "sp_d_de": float(np.mean(sp_vals)) if sp_vals else float("nan"),
                         "sign_acc": float(np.mean([p["sign_acc"] for p in p_list])),
                         "mse_de": float(np.mean([p["mse_de"] for p in p_list])),
                         "sinkhorn": float(np.mean([p["sinkhorn"] for p in p_list])),
                     }
                     deg_row[f"{proto}_p_d"] = deg_summary[proto]["p_d_de"]
+                    deg_row[f"{proto}_sp_d"] = deg_summary[proto]["sp_d_de"]
                     deg_row[f"{proto}_sign"] = deg_summary[proto]["sign_acc"]
                     deg_row[f"{proto}_mse"] = deg_summary[proto]["mse_de"]
                 deg_rows.append(deg_row)
@@ -258,16 +262,19 @@ def main():
         md_lines.append("## 5-Protocol Artifact-Free Biological DEG Audit Summary")
         md_lines.append("")
         md_lines.append(
-            "| Split | Method | SC Var | OffExpr p_d | UpReg-25 p_d / sign / MSE | Bal-50 p_d / MSE | Expr-50 p_d / MSE |"
+            "| Split | Method | SC Var | OffExpr p_d | UpReg-25 p_d / sp_d / sign / MSE | Bal-50 p_d / sp_d / MSE | Expr-50 p_d / MSE |"
         )
         md_lines.append("|---|---|---:|---:|---:|---:|---:|")
         for r in deg_rows:
+            def _s(k):
+                v = r.get(k, float("nan"))
+                return "—" if np.isnan(v) else f"{v:.4f}"
             md_lines.append(
                 f"| `{r['split_key']}` | {r['method']} | {r['sc_var_med']:.2f} | "
-                f"{r.get('official_expr_p_d', float('nan')):.4f} | "
-                f"{r.get('upreg_25_p_d', float('nan')):.4f} / {r.get('upreg_25_sign', float('nan')):.2f} / {r.get('upreg_25_mse', float('nan')):.4f} | "
-                f"{r.get('balanced_50_p_d', float('nan')):.4f} / {r.get('balanced_50_mse', float('nan')):.4f} | "
-                f"{r.get('expressed_50_p_d', float('nan')):.4f} / {r.get('expressed_50_mse', float('nan')):.4f} |"
+                f"{_s('official_expr_p_d')} | "
+                f"{_s('upreg_25_p_d')} / {_s('upreg_25_sp_d')} / {r.get('upreg_25_sign', float('nan')):.2f} / {_s('upreg_25_mse')} | "
+                f"{_s('balanced_50_p_d')} / {_s('balanced_50_sp_d')} / {_s('balanced_50_mse')} | "
+                f"{_s('expressed_50_p_d')} / {_s('expressed_50_mse')} |"
             )
         md_lines.append("")
 

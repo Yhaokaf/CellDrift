@@ -272,8 +272,15 @@ def main():
 
     @torch.no_grad()
     def predict_fn(X_c: np.ndarray, FM_c: np.ndarray, drug: str, dose: float, ct: str) -> np.ndarray:
-        split_tag = "ood" if str(ct) in ood_cts_set else "iid"
-        fm_in = paired_fm_lookup.get((split_tag, str(ct)), FM_c)
+        primary_tag = "ood" if str(ct) in ood_cts_set else "iid"
+        fm_in = None
+        for tag in (primary_tag, "ood" if primary_tag == "iid" else "iid"):
+            cand = paired_fm_lookup.get((tag, str(ct)))
+            if cand is not None and len(cand) == len(X_c):
+                fm_in = cand
+                break
+        if fm_in is None:
+            fm_in = FM_c
         d_id = d2i[str(drug)]
         outs = []
         bs = args.pred_batch_size

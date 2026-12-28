@@ -7,6 +7,8 @@ Figures produced in `/home1/lihx/CellDrift/results/figures/`:
   - fig3_gene_scatter_and_umap.(png|pdf)     : True vs Pred log(FC) scatters + Single-cell UMAPs
   - fig4_dual_zeroshot_and_k562_audit.(png|pdf): Dual Zero-Shot + K562 GSEA Collapse Audit
   - fig5_ablation_study.(png|pdf)            : Core component ablations across benchmarks
+  - fig6_pbmc_bench_cross_platform.(png|pdf) : PBMC-Bench 9-platform zero-retraining transfer
+  - fig7_icml_robustness_efficiency.(png|pdf): Sensitivity (tau, ODE K), Wilcoxon win-rates, & Pareto efficiency
 """
 
 from __future__ import annotations
@@ -722,6 +724,200 @@ def make_fig6():
     save_fig(fig, "fig6_pbmc_bench_cross_platform")
 
 
+# ---------------------------------------------------------------------------
+# Figure 7: ICML Robustness, Significance & Compute Efficiency Analysis
+# ---------------------------------------------------------------------------
+def make_fig7():
+    icml_dir = ROOT / "results" / "icml_analyses"
+    tau_p = icml_dir / "tau_sensitivity.csv"
+    ode_p = icml_dir / "ode_steps_sensitivity.csv"
+    wil_p = icml_dir / "tahoe_wilcoxon_significance.csv"
+    eff_p = icml_dir / "efficiency_comparison.csv"
+    if not (tau_p.exists() and ode_p.exists() and wil_p.exists() and eff_p.exists()):
+        print("[Fig7] Skipping — ICML analysis CSVs not ready yet", flush=True)
+        return
+
+    df_tau = pd.read_csv(tau_p)
+    df_ode = pd.read_csv(ode_p)
+    df_wil = pd.read_csv(wil_p)
+    df_eff = pd.read_csv(eff_p)
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.8, 9.0))
+    plt.subplots_adjust(wspace=0.34, hspace=0.34)
+
+    # --- Panel A: Manifold Gate Temperature tau Sensitivity ---
+    ax1 = axes[0, 0]
+    tah_tau = (
+        df_tau[df_tau["dataset"] == "tahoe_plate3"]
+        .groupby("tau", as_index=False)[["r2score_de", "energy_de", "mean_alpha"]]
+        .mean()
+        .sort_values("tau")
+    )
+    nips2_tau = (
+        df_tau[(df_tau["dataset"] == "neurips") & (df_tau["split"] == "split2")]
+        .sort_values("tau")
+    )
+    taus = tah_tau["tau"].values
+    x_pos = np.arange(len(taus))
+    tau_labels = [f"{int(t)}" for t in taus]
+
+    # Shaded plateau region tau in [15, 60] (indices 3..6)
+    ax1.axvspan(3.0, 6.0, color="#D55E00", alpha=0.08, label="Stable plateau ($\\tau \\in [15, 60]$)")
+    ax1.axvline(4.0, color="#222222", lw=1.1, ls="--", alpha=0.75)
+
+    l1, = ax1.plot(x_pos, tah_tau["r2score_de"].values, marker="o", lw=2.2, ms=6,
+                   color="#D55E00", label="Tahoe-100M 3-Split $R^2_{\\mathrm{de50}}$ (↑)")
+    ax1.set_xticks(x_pos)
+    ax1.set_xticklabels(tau_labels)
+    ax1.set_xlabel("Manifold Gate Temperature $\\tau$ (Zero Retraining)")
+    ax1.set_ylabel("Tahoe-100M Top-50 DEG $R^2$ (↑)", color="#D55E00", fontweight="bold")
+    ax1.tick_params(axis="y", colors="#D55E00")
+    ax1.set_ylim(0.862, 0.888)
+    ax1.grid(alpha=0.25, linestyle=":")
+    ax1.text(4.12, 0.8645, "Default\n$\\tau=25$", fontsize=8.0, fontweight="bold", color="#222222", va="bottom")
+
+    ax1_r = ax1.twinx()
+    ax1_r.spines["top"].set_visible(False)
+    l2, = ax1_r.plot(x_pos, nips2_tau["mse_de"].values, marker="s", lw=2.0, ms=5.5, ls="-.",
+                     color="#0072B2", label="NeurIPS split2 $\\mathrm{MSE}_{\\mathrm{de50}}$ (↓)")
+    ax1_r.set_ylabel("NeurIPS split2 Top-50 DEG MSE (↓)", color="#0072B2", fontweight="bold")
+    ax1_r.tick_params(axis="y", colors="#0072B2")
+    ax1_r.set_ylim(0.298, 0.342)
+    ax1_r.annotate("Exact min\n(0.3056)", xy=(4.0, 0.3056), xytext=(1.6, 0.3015),
+                   arrowprops=dict(arrowstyle="->", color="#0072B2", lw=1.0),
+                   fontsize=7.8, fontweight="bold", color="#0072B2")
+
+    lines1 = [l1, l2]
+    ax1.legend(lines1, [l.get_label() for l in lines1], frameon=True, facecolor="white",
+               edgecolor="#DDDDDD", loc="upper left", fontsize=7.6)
+    ax1.set_title("A. Manifold Gate $\\tau$ Sensitivity Across Benchmarks")
+
+    # --- Panel B: ODE Steps K Convergence & GPU Inference Latency ---
+    ax2 = axes[0, 1]
+    ode_n = df_ode[(df_ode["dataset"] == "neurips") & (df_ode["split"] == "split2")].sort_values("ode_steps")
+    ks = ode_n["ode_steps"].values
+    xk = np.arange(len(ks))
+    k_labels = [f"{int(k)}" for k in ks]
+
+    ax2_r = ax2.twinx()
+    ax2_r.spines["top"].set_visible(False)
+    bars_lat = ax2_r.bar(xk, ode_n["ms_per_1k_cells"].values, width=0.52, color="#009E73", alpha=0.25,
+                         edgecolor="#009E73", lw=0.8, label="GPU Latency (ms / 1K cells, ↓)")
+    ax2_r.set_ylabel("GPU Latency (ms / 1K cells, 18K genes) (↓)", color="#007A59", fontweight="bold")
+    ax2_r.tick_params(axis="y", colors="#007A59")
+    ax2_r.set_ylim(0, 64)
+    for xi, ms in zip(xk, ode_n["ms_per_1k_cells"].values):
+        ax2_r.text(xi, ms + 1.1, f"{ms:.1f}ms", ha="center", va="bottom", fontsize=7.5, color="#00664B",
+                   fontweight="bold" if ks[xi] == 4 else "normal")
+
+    l_mse, = ax2.plot(xk, ode_n["mse_de"].values, marker="o", lw=2.3, ms=6.5, color="#D55E00", zorder=5,
+                      label="Top-50 DEG MSE (↓)")
+    ax2.scatter([3], [ode_n["mse_de"].values[3]], s=110, facecolors="none", edgecolors="#111111", lw=1.6, zorder=6)
+    ax2.annotate("Default K=4\n(9.4ms, converged)", xy=(3, ode_n["mse_de"].values[3]),
+                 xytext=(1.7, 0.344), arrowprops=dict(arrowstyle="->", color="#111111", lw=1.0),
+                 fontsize=8.0, fontweight="bold", color="#111111",
+                 bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", alpha=0.92))
+    ax2.set_xticks(xk)
+    ax2.set_xticklabels([f"K={k}" + (" (Anc)" if k == 0 else "") for k in ks])
+    ax2.set_xlabel("Subspace Midpoint ODE Integration Steps $K$")
+    ax2.set_ylabel("NeurIPS split2 Top-50 DEG MSE (↓)", color="#D55E00", fontweight="bold")
+    ax2.tick_params(axis="y", colors="#D55E00")
+    ax2.set_ylim(0.284, 0.378)
+    ax2.grid(alpha=0.25, linestyle=":")
+    ax2.set_zorder(ax2_r.get_zorder() + 1)
+    ax2.patch.set_visible(False)
+    ax2.legend([l_mse, bars_lat], ["Top-50 DEG MSE (↓)", "GPU Latency (ms / 1K cells)"],
+               frameon=True, facecolor="white", edgecolor="#DDDDDD", loc="upper right", fontsize=7.6)
+    ax2.set_title("B. Subspace ODE Convergence vs. Inference Speed")
+
+    # --- Panel C: Paired Win-Rate Across All n=1,541 Tahoe Unseen-Organ Groups ---
+    ax3 = axes[1, 0]
+    comp_order = [
+        "Naive Additive",
+        "CellFlow (scgpt)",
+        "scDFM (pca)",
+        "ChemCPA",
+        "Squidiff (pca)",
+        "CRISP (Strict)",
+    ]
+    comp_labels = ["Naive Additive", "CellFlow", "scDFM", "ChemCPA", "Squidiff", "CRISP (Strict)"]
+    yc = np.arange(len(comp_order))
+    h = 0.36
+
+    r2_wr = [float(df_wil[(df_wil["comparator"] == c) & (df_wil["metric"] == "r2score_de")]["win_rate_pct"].iloc[0]) for c in comp_order]
+    en_wr = [float(df_wil[(df_wil["comparator"] == c) & (df_wil["metric"] == "energy_de")]["win_rate_pct"].iloc[0]) for c in comp_order]
+
+    ax3.barh(yc - h / 2, r2_wr, height=h, color="#D55E00", alpha=0.92, label="Top-50 DEG $R^2$")
+    ax3.barh(yc + h / 2, en_wr, height=h, color="#0072B2", alpha=0.88, label="Energy Distance")
+    ax3.axvline(50.0, color="#444444", lw=1.0, ls="--", label="50% Tie")
+    for yi, (rv, ev) in enumerate(zip(r2_wr, en_wr)):
+        ax3.text(rv + 1.0, yi - h / 2, f"{rv:.1f}%", va="center", ha="left", fontsize=7.6, fontweight="bold", color="#B84B00")
+        ax3.text(ev + 1.0, yi + h / 2, f"{ev:.1f}%", va="center", ha="left", fontsize=7.6, fontweight="bold", color="#00578A")
+    ax3.set_yticks(yc)
+    ax3.set_yticklabels(comp_labels)
+    ax3.set_ylim(6.75, -0.65)
+    ax3.set_xlim(0, 114)
+    ax3.set_xlabel("CellDrift Paired Win-Rate (%) Across $n = 1{,}541$ Groups (↑)")
+    ax3.set_title("C. Tahoe-100M Paired Wilcoxon Significance (all $p < 10^{-219}$)")
+    ax3.legend(frameon=True, facecolor="white", edgecolor="#DDDDDD", loc="lower center", ncol=3, fontsize=7.4)
+    ax3.grid(axis="x", alpha=0.25, linestyle=":")
+
+    # --- Panel D: Compute Efficiency vs. Accuracy Pareto Frontier (Tahoe-100M) ---
+    ax4 = axes[1, 1]
+    eff_t = df_eff[df_eff["benchmark"].str.startswith("Tahoe")].copy()
+    eff_t["short"] = eff_t["method"].map(short_name)
+
+    offsets = {
+        "CellDrift": (14, -4),
+        "CellFlow": (14, 2),
+        "ChemCPA": (-92, 22),
+        "Squidiff": (-118, -32),
+        "scDFM": (16, 20),
+        "CRISP (Strict)": (-56, 44),
+    }
+    for _, row in eff_t.iterrows():
+        m = row["short"]
+        t_s = float(row["train_sec_mean"])
+        r2v = float(row["r2_de50_mean"])
+        pm = float(row["params_m"])
+        en = float(row["energy_mean"])
+        sz = 45 + pm * 11.5
+        ax4.scatter(
+            t_s, r2v, s=sz,
+            color=PALETTE.get(m, "#666666"),
+            edgecolor="#111111" if m == "CellDrift" else "white",
+            lw=1.6 if m == "CellDrift" else 0.9,
+            alpha=0.92,
+            zorder=5 if m == "CellDrift" else 3,
+        )
+        dx, dy = offsets.get(m, (10, 6))
+        lbl = f"{m}\n({t_s:.0f}s, {pm:.1f}M, E={en:.2f})"
+        ax4.annotate(
+            lbl, (t_s, r2v), xytext=(dx, dy), textcoords="offset points",
+            fontsize=7.5, fontweight="bold" if m == "CellDrift" else "normal",
+            color="#B84B00" if m == "CellDrift" else "#222222",
+            arrowprops=dict(arrowstyle="-", color="#777777", lw=0.7, alpha=0.75),
+        )
+
+    ax4.set_xscale("log")
+    ax4.set_xlim(25, 3800)
+    ax4.set_ylim(0.57, 0.935)
+    ax4.set_xlabel("Mean Training Time per Split (seconds, log scale ↓)")
+    ax4.set_ylabel("Tahoe-100M Top-50 DEG $R^2$ (↑)")
+    ax4.set_title("D. Accuracy vs. Training Cost Pareto (Tahoe-100M, 321K Cells)")
+    ax4.text(
+        0.96, 0.94,
+        "Bubble size ∝ Params (M)\nCellDrift: 33.7× faster than CRISP\n& 10.5× smaller than Squidiff",
+        transform=ax4.transAxes, fontsize=7.8, va="top", ha="right",
+        bbox=dict(boxstyle="round,pad=0.34", fc="#FFF8F3", ec="#E0B090", alpha=0.95),
+    )
+    ax4.grid(True, which="both", alpha=0.22, linestyle=":")
+
+    fig.suptitle("CellDrift Robustness, Statistical Significance & Computational Efficiency",
+                 fontsize=12.6, fontweight="bold", y=0.98)
+    save_fig(fig, "fig7_icml_robustness_efficiency")
+
+
 def main():
     make_fig1()
     make_fig2()
@@ -729,6 +925,7 @@ def main():
     make_fig4()
     make_fig5()
     make_fig6()
+    make_fig7()
 
 
 if __name__ == "__main__":

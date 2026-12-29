@@ -51,22 +51,79 @@ class CellDriftTrainer:
         G = model.num_genes
         total_steps = cfg.stage1_steps + cfg.stage2_steps
 
-        opt1 = torch.optim.AdamW(
-            list(model.rdkit_encoder.parameters())
-            + list(model.drug_id_emb.parameters())
-            + list(model.doser.parameters())
-            + list(model.shared_head.parameters()),
-            lr=cfg.lr_stage1,
-            weight_decay=cfg.wd_shared,
-        )
+        if model.use_fingerprints:
+            struct_params = (
+                list(model.rdkit_encoder.parameters())
+                + list(model.fp_encoder.parameters())
+                + list(model.struct_fuse.parameters())
+                + [model.train_drug_proto, model.tanimoto_log_temp, model.sim_gate_scale, model.sim_gate_bias]
+                + list(model.struct_out_norm.parameters())
+            )
+            opt1 = torch.optim.AdamW(
+                [
+                    {"params": struct_params, "lr": cfg.lr_stage1, "weight_decay": 5e-3},
+                    {
+                        "params": list(model.doser.parameters()) + list(model.shared_head.parameters()),
+                        "lr": cfg.lr_stage1,
+                        "weight_decay": cfg.wd_shared,
+                    },
+                ]
+            )
+        else:
+            opt1 = torch.optim.AdamW(
+                list(model.rdkit_encoder.parameters())
+                + list(model.drug_id_emb.parameters())
+                + list(model.doser.parameters())
+                + list(model.shared_head.parameters()),
+                lr=cfg.lr_stage1,
+                weight_decay=cfg.wd_shared,
+            )
         sched1 = torch.optim.lr_scheduler.CosineAnnealingLR(opt1, T_max=max(cfg.stage1_steps, 1), eta_min=2e-4)
 
         sp_ids = set(id(p) for p in model.shared_head.parameters())
         flow_ids = set(id(p) for p in list(model.time_emb.parameters()) + list(model.subspace_vel.parameters()))
-        opt2 = torch.optim.AdamW([
+        drug_id_ids = set(id(p) for p in model.drug_id_emb.parameters())
+        struct_ids = (
+            set(
+                id(p)
+                for p in (
+                    list(model.rdkit_encoder.parameters())
+                    + list(model.fp_encoder.parameters())
+                    + list(model.struct_fuse.parameters())
+                    + [model.train_drug_proto, model.tanimoto_log_temp, model.sim_gate_scale, model.sim_gate_bias]
+                    + list(model.struct_out_norm.parameters())
+                )
+            )
+            if model.use_fingerprints
+            else set()
+        )
+        opt2_groups = [
             {"params": list(model.shared_head.parameters()), "lr": cfg.lr_shared_stage2, "weight_decay": cfg.wd_shared},
             {
-                "params": [p for p in model.parameters() if p.requires_grad and id(p) not in sp_ids and id(p) not in flow_ids],
+                "params": list(model.drug_id_emb.parameters()),
+                "lr": cfg.lr_spec_stage2,
+                "weight_decay": 2e-2 if model.use_fingerprints else cfg.wd_spec,
+            },
+        ]
+        if struct_ids:
+            opt2_groups.append(
+                {
+                    "params": [p for p in model.parameters() if p.requires_grad and id(p) in struct_ids],
+                    "lr": cfg.lr_shared_stage2 * 2.0,
+                    "weight_decay": 5e-3,
+                }
+            )
+        opt2_groups.extend([
+            {
+                "params": [
+                    p
+                    for p in model.parameters()
+                    if p.requires_grad
+                    and id(p) not in sp_ids
+                    and id(p) not in flow_ids
+                    and id(p) not in drug_id_ids
+                    and id(p) not in struct_ids
+                ],
                 "lr": cfg.lr_spec_stage2,
                 "weight_decay": cfg.wd_spec,
             },
@@ -76,6 +133,7 @@ class CellDriftTrainer:
                 "weight_decay": cfg.wd_flow,
             },
         ])
+        opt2 = torch.optim.AdamW(opt2_groups)
         sched2 = torch.optim.lr_scheduler.CosineAnnealingLR(opt2, T_max=max(cfg.stage2_steps, 1), eta_min=5e-5)
 
         n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)

@@ -32,6 +32,9 @@ tex_write/
 !results/gbm/*.csv
 !results/pbmc_bench/*.csv
 !results/icml_analyses/*.csv
+!results/baselines_native/matched_*.csv
+!results/baselines_native/plan_a_reports/*.csv
+!results/baselines_native/plan_a_ablations/*.csv
 results/k562_drug_screening/gsea_csv/
 results/k562_drug_screening/preds/
 *_per_group.csv

@@ -10,6 +10,7 @@ import scanpy as sc
 import scipy.sparse as sp
 import torch
 from rdkit import Chem
+from rdkit.Chem import rdFingerprintGenerator
 from scipy.optimize import linear_sum_assignment
 from sklearn.utils.extmath import randomized_svd
 
@@ -81,6 +82,54 @@ DATASET_PRESETS: Dict[str, DatasetConfig] = {
         default_h5ad="tahoe100m_plate3_5khvg_scgpt.h5ad",
         default_drug_emb="rdkit2D_embedding_tahoe_plate3.parquet",
     ),
+    "tahoe_clean3": DatasetConfig(
+        name="tahoe_clean3",
+        control_key="control",
+        celltype_key="plate_cell_type",
+        pc_cov="plate_cell_type",
+        pert_category="cov_drug_name",
+        perturbation_key="condition",
+        dose_key="dose_val",
+        smiles_key="SMILES",
+        degs_key="rank_genes_groups_cov",
+        fm_key="X_scGPT",
+        additive_key="condition",
+        ctrl_drug_name="DMSO",
+        default_h5ad="tahoe100m_clean3_5khvg_scgpt.h5ad",
+        default_drug_emb="rdkit2D_embedding_tahoe5.parquet",
+    ),
+    "tahoe_rep": DatasetConfig(
+        name="tahoe_rep",
+        control_key="control",
+        celltype_key="plate_cell_type",
+        pc_cov="plate_cell_type",
+        pert_category="cov_drug_name",
+        perturbation_key="condition",
+        dose_key="dose_val",
+        smiles_key="SMILES",
+        degs_key="rank_genes_groups_cov",
+        fm_key="X_scGPT",
+        additive_key="condition",
+        ctrl_drug_name="DMSO",
+        default_h5ad="tahoe100m_rep_p6p14_5khvg_scgpt.h5ad",
+        default_drug_emb="rdkit2D_embedding_tahoe5.parquet",
+    ),
+    "tahoe_crossplate": DatasetConfig(
+        name="tahoe_crossplate",
+        control_key="control",
+        celltype_key="plate_cell_type",
+        pc_cov="plate_cell_type",
+        pert_category="cov_drug_name",
+        perturbation_key="condition",
+        dose_key="dose_val",
+        smiles_key="SMILES",
+        degs_key="rank_genes_groups_cov",
+        fm_key="X_scGPT",
+        additive_key="condition",
+        ctrl_drug_name="DMSO",
+        default_h5ad="tahoe100m_crossplate_5khvg_scgpt.h5ad",
+        default_drug_emb="rdkit2D_embedding_tahoe5.parquet",
+    ),
     "gbm": DatasetConfig(
         name="gbm",
         control_key="control",
@@ -113,6 +162,61 @@ def build_drug_vocab(drug_names: np.ndarray) -> Tuple[List[str], Dict[str, int]]
     unique_drugs = sorted(set(str(d) for d in drug_names))
     d2i = {name: idx for idx, name in enumerate(unique_drugs)}
     return unique_drugs, d2i
+
+
+def build_drug_fingerprints(
+    adata: sc.AnnData,
+    d2i: Dict[str, int],
+    cfg: DatasetConfig,
+    radius: int = 2,
+    n_bits: int = 1024,
+    include_fcfp: bool = True,
+) -> torch.Tensor:
+    """Build deterministic multi-view Morgan fingerprints [num_drugs, fp_dim] from SMILES.
+
+    Concatenates ECFP4 (atomic connectivity/scaffold) and FCFP4 (pharmacophore features)
+    so the drug encoder generalizes across both shared-scaffold analogs and novel scaffolds.
+    Control vehicle entries are set to zero.
+    """
+    obs_pairs = adata.obs[[cfg.perturbation_key, cfg.smiles_key]].drop_duplicates(
+        subset=[cfg.perturbation_key]
+    )
+    name_to_smiles = {
+        str(row[cfg.perturbation_key]): str(row[cfg.smiles_key])
+        for _, row in obs_pairs.iterrows()
+    }
+    ecfp_gen = rdFingerprintGenerator.GetMorganGenerator(radius=radius, fpSize=n_bits)
+    fcfp_gen = (
+        rdFingerprintGenerator.GetMorganGenerator(
+            radius=radius,
+            fpSize=n_bits,
+            atomInvariantsGenerator=rdFingerprintGenerator.GetMorganFeatureAtomInvGen(),
+        )
+        if include_fcfp
+        else None
+    )
+    fp_dim = n_bits * (2 if include_fcfp else 1)
+    mat = np.zeros((len(d2i), fp_dim), dtype=np.float32)
+    ctrl_name = str(cfg.ctrl_drug_name)
+    for name, idx in d2i.items():
+        if name == ctrl_name:
+            continue
+        sm = name_to_smiles.get(name, "")
+        mol = Chem.MolFromSmiles(sm) if sm else None
+        if mol is None:
+            continue
+        v1 = ecfp_gen.GetFingerprintAsNumPy(mol).astype(np.float32)
+        if include_fcfp and fcfp_gen is not None:
+            v2 = fcfp_gen.GetFingerprintAsNumPy(mol).astype(np.float32)
+            mat[idx] = np.concatenate([v1, v2], axis=0)
+        else:
+            mat[idx] = v1
+    return torch.from_numpy(mat)
+
+
+def get_train_drug_ids(sampler: "StrictZeroShotSampler") -> List[int]:
+    """Return sorted non-control drug indices strictly present in the training sampler."""
+    return sorted({int(g["drug_idx"]) for g in sampler.groups if not g["is_ctrl"]})
 
 
 def load_dataset_and_drugs(

@@ -1,7 +1,7 @@
 """Core CellDrift architecture: Manifold-Gated FiLM + Unbiased Mean Backbone + Decoupled Subspace Flow."""
 
 import math
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -59,7 +59,13 @@ class CellDriftModel(nn.Module):
         dropout: float = 0.25,
         context_noise_std: float = 0.10,
         ood_tau: float = 25.0,
+        drug_ood_tau: float = 3.0,
         ode_steps: int = 4,
+        train_drug_ids: Optional[Sequence[int]] = None,
+        drug_fp_matrix: Optional[torch.Tensor] = None,
+        drug_id_dropout: float = 0.50,
+        fp_dropout: float = 0.20,
+        stage1_struct_only: bool = True,
     ):
         super().__init__()
         self.num_genes = int(num_genes)
@@ -69,15 +75,35 @@ class CellDriftModel(nn.Module):
         self.dropout = float(dropout)
         self.context_noise_std = float(context_noise_std)
         self.ood_tau = float(ood_tau)
+        self.drug_ood_tau = float(drug_ood_tau)
         self.ode_steps = int(ode_steps)
         self.subspace_dim = int(pca_basis.shape[1])
+        self.drug_id_dropout = float(drug_id_dropout)
+        self.fp_dropout = float(fp_dropout)
+        self.stage1_struct_only = bool(stage1_struct_only)
+        self.use_fingerprints = drug_fp_matrix is not None
 
         self.register_buffer("train_centroids", F.normalize(train_centroids.float(), p=2, dim=-1))
         self.register_buffer("pca_basis", pca_basis.float())  # [G, r]
 
-        r_mean = drug_emb_matrix.float().mean(dim=0, keepdim=True)
-        r_std = drug_emb_matrix.float().std(dim=0, keepdim=True).clamp(min=1e-5)
-        self.register_buffer("rdkit_table", ((drug_emb_matrix.float() - r_mean) / r_std).clamp(-5.0, 5.0))
+        # Strict train-only RDKit 2D standardization (zero unseen-drug leakage)
+        raw_rdkit = torch.nan_to_num(drug_emb_matrix.float(), nan=0.0, posinf=0.0, neginf=0.0)
+        if train_drug_ids is not None and len(train_drug_ids) > 0:
+            tr_ids = sorted(set(int(i) for i in train_drug_ids))
+            tr_idx = torch.tensor(tr_ids, dtype=torch.long)
+            ref_rdkit = raw_rdkit[tr_idx]
+            seen_mask = torch.zeros(num_drugs, dtype=torch.bool)
+            seen_mask[tr_idx] = True
+        else:
+            tr_idx = torch.arange(num_drugs, dtype=torch.long)
+            ref_rdkit = raw_rdkit
+            seen_mask = torch.ones(num_drugs, dtype=torch.bool)
+
+        r_mean = ref_rdkit.mean(dim=0, keepdim=True)
+        r_std = ref_rdkit.std(dim=0, keepdim=True).clamp(min=1e-5)
+        rdkit_z = ((raw_rdkit - r_mean) / r_std).clamp(-5.0, 5.0)
+        self.register_buffer("rdkit_table", rdkit_z)
+        self.register_buffer("seen_drug_mask", seen_mask)
         rdkit_dim = int(drug_emb_matrix.shape[1])
 
         # ---- Branch A: Unbiased Population Mean-Shift Backbone (trained strictly by L_mean) ----
@@ -92,6 +118,76 @@ class CellDriftModel(nn.Module):
             nn.Linear(hidden_dim, hidden_dim),
             nn.LayerNorm(hidden_dim),
         )
+
+        if self.use_fingerprints:
+            fp_raw = torch.nan_to_num(drug_fp_matrix.float(), nan=0.0, posinf=0.0, neginf=0.0)
+            self.fp_dim = int(fp_raw.shape[1])
+            self.register_buffer("fp_table", fp_raw)
+            fp_tr = fp_raw[tr_idx]
+
+            # 1) Exact pairwise Tanimoto + RDKit-cosine chemical similarity to seen training drugs
+            inter = fp_raw @ fp_tr.T
+            s_all = fp_raw.sum(dim=1, keepdim=True)
+            s_tr = fp_tr.sum(dim=1, keepdim=True).T
+            union = (s_all + s_tr - inter).clamp(min=1e-6)
+            tanimoto = (inter / union).clamp(0.0, 1.0)
+            rz_n = F.normalize(rdkit_z, p=2, dim=-1)
+            cos_r = (rz_n @ rz_n[tr_idx].T).clamp(0.0, 1.0)
+            chem_sim = 0.6 * tanimoto + 0.4 * cos_r
+            self.register_buffer("tanimoto_to_train", tanimoto)
+            self.register_buffer("chem_sim_to_train", chem_sim)
+            self.num_train_drugs = int(tr_idx.numel())
+
+            # 2) Train-only low-rank SVD of [ECFP4, FCFP4] (prevents 2048->512 overfitting on ~80-270 drugs)
+            fp_tr_mean = fp_tr.mean(dim=0, keepdim=True)
+            fp_tr_c = fp_tr - fp_tr_mean
+            chem_rank = max(1, min(64, int(fp_tr_c.shape[0]) - 1, int(fp_tr_c.shape[1])))
+            _, _, Vt_c = torch.linalg.svd(fp_tr_c, full_matrices=False)
+            V_chem = Vt_c[:chem_rank].T.contiguous()  # [fp_dim, chem_rank]
+            fp_z = (fp_raw - fp_tr_mean) @ V_chem
+            fp_z_std = fp_z[tr_idx].std(dim=0, keepdim=True).clamp(min=1e-4)
+            fp_z = (fp_z / fp_z_std).clamp(-5.0, 5.0)
+            self.chem_rank = int(chem_rank)
+            self.register_buffer("fp_svd_table", fp_z)
+
+            self.fp_encoder = nn.Sequential(
+                nn.Linear(self.chem_rank, hidden_dim),
+                nn.LayerNorm(hidden_dim),
+                nn.GELU(),
+                nn.Dropout(min(dropout + 0.10, 0.45)),
+                nn.Linear(hidden_dim, hidden_dim),
+                nn.LayerNorm(hidden_dim),
+            )
+            self.struct_fuse = nn.Sequential(
+                nn.Linear(hidden_dim * 2, hidden_dim),
+                nn.LayerNorm(hidden_dim),
+                nn.GELU(),
+                nn.Dropout(min(dropout + 0.10, 0.45)),
+                nn.Linear(hidden_dim, hidden_dim),
+                nn.LayerNorm(hidden_dim),
+            )
+            # Leave-one-out dual-kernel (Tanimoto + RDKit cosine) chemical analog attention
+            self.train_drug_proto = nn.Parameter(torch.zeros(self.num_train_drugs, hidden_dim))
+            self.tanimoto_log_temp = nn.Parameter(torch.tensor(2.0, dtype=torch.float32))
+            self.sim_gate_scale = nn.Parameter(torch.tensor(6.0, dtype=torch.float32))
+            self.sim_gate_bias = nn.Parameter(torch.tensor(0.30, dtype=torch.float32))
+            self.struct_out_norm = nn.LayerNorm(hidden_dim)
+
+            # Cell-state general perturbation susceptibility head (stays active for seen cells under unseen drugs!)
+            self.cell_base_head = nn.Sequential(
+                nn.Linear(hidden_dim + 1, 256),
+                nn.LayerNorm(256),
+                nn.GELU(),
+                nn.Dropout(dropout),
+                nn.Linear(256, num_genes),
+            )
+            nn.init.zeros_(self.cell_base_head[-1].weight)
+            nn.init.zeros_(self.cell_base_head[-1].bias)
+        else:
+            self.fp_dim = 0
+            self.chem_rank = 0
+            self.num_train_drugs = int(tr_idx.numel())
+
         self.doser = nn.Sequential(
             nn.Linear(hidden_dim + 1, 64),
             nn.GELU(),
@@ -156,10 +252,18 @@ class CellDriftModel(nn.Module):
             "dropout": self.dropout,
             "context_noise_std": self.context_noise_std,
             "ood_tau": self.ood_tau,
+            "drug_ood_tau": self.drug_ood_tau,
             "ode_steps": self.ode_steps,
             "subspace_dim": self.subspace_dim,
             "rdkit_dim": int(self.rdkit_table.shape[1]),
             "num_centroids": int(self.train_centroids.shape[0]),
+            "use_fingerprints": self.use_fingerprints,
+            "fp_dim": self.fp_dim,
+            "chem_rank": self.chem_rank,
+            "num_train_drugs": self.num_train_drugs,
+            "drug_id_dropout": self.drug_id_dropout,
+            "fp_dropout": self.fp_dropout,
+            "stage1_struct_only": self.stage1_struct_only,
         }
 
     def save_checkpoint(self, path: str, extra: Optional[Dict] = None) -> None:
@@ -173,9 +277,17 @@ class CellDriftModel(nn.Module):
 
     @classmethod
     def from_checkpoint(cls, path: str, map_location: str = "cpu") -> Tuple["CellDriftModel", Dict]:
-        payload = torch.load(path, map_location=map_location, weights_only=True)
+        payload = torch.load(path, map_location="cpu", weights_only=True)
         cfg = payload["config"]
         sd = payload["state_dict"]
+        use_fp = bool(cfg.get("use_fingerprints", "fp_table" in sd))
+        fp_mat = sd["fp_table"] if use_fp else None
+        if "seen_drug_mask" in sd:
+            tr_ids = torch.nonzero(sd["seen_drug_mask"], as_tuple=False).flatten().tolist()
+        elif "tanimoto_to_train" in sd:
+            tr_ids = list(range(int(sd["tanimoto_to_train"].shape[1])))
+        else:
+            tr_ids = None
         model = cls(
             num_genes=cfg["num_genes"],
             num_drugs=cfg["num_drugs"],
@@ -187,32 +299,94 @@ class CellDriftModel(nn.Module):
             dropout=cfg["dropout"],
             context_noise_std=cfg["context_noise_std"],
             ood_tau=cfg["ood_tau"],
+            drug_ood_tau=cfg.get("drug_ood_tau", 3.0),
             ode_steps=cfg["ode_steps"],
+            train_drug_ids=tr_ids,
+            drug_fp_matrix=fp_mat,
+            drug_id_dropout=cfg.get("drug_id_dropout", 0.50 if use_fp else 0.15),
+            fp_dropout=cfg.get("fp_dropout", 0.20),
+            stage1_struct_only=cfg.get("stage1_struct_only", use_fp),
         )
-        model.load_state_dict(sd)
+        missing, unexpected = model.load_state_dict(sd, strict=False)
+        allowed_missing = {"seen_drug_mask"} if "seen_drug_mask" not in sd else set()
+        bad_missing = [k for k in missing if k not in allowed_missing]
+        if bad_missing or unexpected:
+            raise RuntimeError(f"Checkpoint mismatch: missing={bad_missing}, unexpected={unexpected}")
+        if map_location is not None and str(map_location) != "cpu":
+            model = model.to(map_location)
         return model, payload.get("extra", {})
 
-    def encode_drug(self, drug_idx: torch.Tensor, dose: torch.Tensor) -> torch.Tensor:
-        """Encode drug identity + molecular descriptors + log-dose response."""
+    def encode_drug(
+        self,
+        drug_idx: torch.Tensor,
+        dose: torch.Tensor,
+        struct_only: bool = False,
+    ) -> torch.Tensor:
+        """Encode drug via structure-first encoder (RDKit + ECFP4/FCFP4 + Tanimoto retrieval) + regularized seen-drug residual."""
         u_d = self.rdkit_table[drug_idx]
         h_rdkit = self.rdkit_encoder(u_d)
-        h_id = self.drug_id_emb(drug_idx)
-        if self.training:
-            keep = (torch.rand(drug_idx.shape[0], 1, device=drug_idx.device) > 0.15).float()
-            h_d_raw = h_rdkit + keep * h_id
+
+        if self.use_fingerprints:
+            u_fp_z = self.fp_svd_table[drug_idx]
+            if self.training and self.fp_dropout > 0.0:
+                u_fp_in = u_fp_z + torch.randn_like(u_fp_z) * self.fp_dropout
+            else:
+                u_fp_in = u_fp_z
+            h_fp = self.fp_encoder(u_fp_in)
+            h_param = self.struct_fuse(torch.cat([h_rdkit, h_fp], dim=-1))
+
+            # Leave-one-out dual-kernel (Tanimoto + RDKit cosine) chemical analog attention
+            sim = self.chem_sim_to_train[drug_idx]  # [B, K]
+            tan = self.tanimoto_to_train[drug_idx]
+            mask = tan >= 0.999  # exclude exact self / identical SMILES
+            if self.training and sim.shape[1] > 4:
+                nbr_drop = torch.rand_like(sim) < 0.15
+                mask = mask | nbr_drop
+            all_masked = mask.all(dim=-1, keepdim=True)
+            mask = mask & (~all_masked)
+            beta = F.softplus(self.tanimoto_log_temp) + 2.0
+            sim_masked = sim.masked_fill(mask, -1e4)
+            attn = torch.softmax(beta * sim_masked, dim=-1)
+            sim_max = sim.masked_fill(mask, 0.0).max(dim=-1, keepdim=True).values
+            g_sim = torch.sigmoid(self.sim_gate_scale * (sim_max - self.sim_gate_bias))
+            h_nbr = attn @ self.train_drug_proto
+            h_struct = self.struct_out_norm(h_param + g_sim * h_nbr)
         else:
-            h_d_raw = h_rdkit + h_id
+            h_struct = h_rdkit
+
+        # Seen-drug ID residual: zeroed for unseen drugs and dropped heavily during training
+        seen_f = self.seen_drug_mask[drug_idx].float().unsqueeze(-1)
+        h_id = self.drug_id_emb(drug_idx) * seen_f
+        if struct_only:
+            h_d_raw = h_struct
+        elif self.training:
+            keep = (torch.rand(drug_idx.shape[0], 1, device=drug_idx.device) > self.drug_id_dropout).float()
+            h_d_raw = h_struct + keep * h_id
+        else:
+            h_d_raw = h_struct + h_id
 
         dose_feat = torch.log1p(dose.unsqueeze(-1).clamp(min=0.0))
         return h_d_raw * self.doser(torch.cat([h_d_raw, dose_feat], dim=-1))
 
     def compute_manifold_alpha(self, e0_norm: torch.Tensor) -> torch.Tensor:
-        """Unsupervised manifold confidence gate based on cosine distance to training centroids."""
+        """Unsupervised cell-manifold confidence gate based on cosine distance to training centroids."""
         if (not self.training) and self.ood_tau > 0:
             sim_max = (e0_norm @ self.train_centroids.T).max(dim=-1, keepdim=True).values
             d_cos = (1.0 - sim_max).clamp(min=0.0)
             return torch.exp(-self.ood_tau * d_cos)
         return torch.ones((e0_norm.shape[0], 1), device=e0_norm.device, dtype=e0_norm.dtype)
+
+    def compute_drug_manifold_alpha(self, drug_idx: torch.Tensor) -> torch.Tensor:
+        """Unsupervised chemical-manifold gate based on Tanimoto distance to training drugs.
+
+        Equals 1.0 for every seen training drug (exact invariance on Leave-Organ-Out),
+        and smoothly attenuates OOD interaction & flow branches for distant novel compounds.
+        """
+        if (not self.training) and self.use_fingerprints and self.drug_ood_tau > 0:
+            sim_max = self.tanimoto_to_train[drug_idx].max(dim=-1, keepdim=True).values
+            d_chem = (1.0 - sim_max).clamp(min=0.0)
+            return torch.exp(-self.drug_ood_tau * d_chem)
+        return torch.ones((drug_idx.shape[0], 1), device=drug_idx.device, dtype=torch.float32)
 
     def encode(
         self,
@@ -228,7 +402,11 @@ class CellDriftModel(nn.Module):
         else:
             e0_in = e0_norm
 
-        h_d = self.encode_drug(drug_idx, dose)
+        h_d = self.encode_drug(
+            drug_idx,
+            dose,
+            struct_only=(stage1_shared_only and self.stage1_struct_only and self.use_fingerprints),
+        )
         if is_ctrl is not None:
             h_d = h_d * (1.0 - is_ctrl.float()).unsqueeze(-1)
 
@@ -240,19 +418,26 @@ class CellDriftModel(nn.Module):
             return delta_shared, h_d, torch.zeros((e0.shape[0], 1), device=e0.device, dtype=e0.dtype)
 
         h_c = self.fm_encoder(e0_in)
-        alpha = self.compute_manifold_alpha(e0_norm)
+        alpha_cell = self.compute_manifold_alpha(e0_norm)
+        alpha_drug = self.compute_drug_manifold_alpha(drug_idx).to(dtype=alpha_cell.dtype)
+        alpha_joint = alpha_cell * alpha_drug
 
         gamma, beta = self.cell_to_film(h_c).chunk(2, dim=-1)
-        h_int = (1.0 + alpha * 0.5 * torch.tanh(gamma)) * h_d + alpha * 0.5 * torch.tanh(beta)
+        h_int = (1.0 + alpha_joint * 0.5 * torch.tanh(gamma)) * h_d + alpha_joint * 0.5 * torch.tanh(beta)
 
-        delta_spec = alpha * self.spec_head(h_int)
-        delta = delta_shared + delta_spec
+        delta_spec = alpha_joint * self.spec_head(h_int)
+        if self.use_fingerprints:
+            dose_feat = torch.log1p(dose.unsqueeze(-1).clamp(min=0.0))
+            delta_cell = alpha_cell * self.cell_base_head(torch.cat([h_c, dose_feat], dim=-1))
+            delta = delta_shared + delta_cell + delta_spec
+        else:
+            delta = delta_shared + delta_spec
         if is_ctrl is not None:
             tm = (1.0 - is_ctrl.float()).unsqueeze(-1)
             delta = delta * tm
             h_int = h_int * tm
 
-        return delta, h_int, alpha
+        return delta, h_int, alpha_joint
 
     def forward_train(
         self,

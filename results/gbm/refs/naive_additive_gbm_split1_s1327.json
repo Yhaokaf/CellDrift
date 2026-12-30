@@ -26,7 +26,10 @@
     "var_ratio_all_med": 0.8226467370986938,
     "var_ratio_de_med": 1.2074546813964844,
     "sinkhorn_de": 6.5594305992126465,
-    "energy_de": 0.3712272644042969
+    "energy_de": 0.3712272644042969,
+    "r2score_raw": 0.9079372882843018,
+    "cov_frob_err_de": 1.807654141991207,
+    "gene_corr_mae_de": 0.060704199597239494
   },
   "ood_by_ct": {
     "PW034": {
@@ -47,7 +50,7 @@
       "sinkhorn_de": 6.5594305992126465
     }
   },
-  "eval_elapsed_sec": 0.36,
+  "eval_elapsed_sec": 1.39,
   "clean_deg_audit": {
     "sc_var_med": 0.9032190442085266,
     "protocols": {
@@ -183,10 +186,27 @@
       }
     }
   },
-  "clean_deg_elapsed_sec": 0.12,
+  "split_info": {
+    "dataset": "gbm",
+    "split": "split1",
+    "data_seed": 1327,
+    "split_sha256": "46bdbf0a8070e69b56a5427b1db553a63e2d13df7dcfe7c2fe8f0c7fa003d647",
+    "n_train": 97213,
+    "n_removed": 11466,
+    "held_out": [
+      "PW034"
+    ],
+    "n_ood": 22395,
+    "n_test": 24303
+  },
   "method": "Naive Additive",
   "dataset": "gbm",
   "split": "split1",
   "seed": 1327,
-  "strict_ood": true
+  "strict_ood": true,
+  "infer_elapsed_sec": 0.19,
+  "peak_vram_mb": 190.4,
+  "family": "naive_additive",
+  "train_elapsed_sec": 0.0,
+  "n_params": 0
 }

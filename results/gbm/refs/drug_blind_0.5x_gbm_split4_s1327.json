@@ -26,7 +26,10 @@
     "var_ratio_all_med": 0.158875972032547,
     "var_ratio_de_med": 0.31848782300949097,
     "sinkhorn_de": 14.189065933227539,
-    "energy_de": 1.945246696472168
+    "energy_de": 1.945246696472168,
+    "r2score_raw": 0.6487056612968445,
+    "cov_frob_err_de": 6.544955058244101,
+    "gene_corr_mae_de": 0.12064052373170853
   },
   "ood_by_ct": {
     "PW029": {
@@ -183,10 +186,27 @@
       }
     }
   },
-  "clean_deg_elapsed_sec": 0.06,
+  "split_info": {
+    "dataset": "gbm",
+    "split": "split4",
+    "data_seed": 1327,
+    "split_sha256": "ad8faed10a06694245610e9389eda96f681bc982862c9aad3d37e7c4aa784203",
+    "n_train": 119381,
+    "n_removed": 1272,
+    "held_out": [
+      "PW029"
+    ],
+    "n_ood": 4878,
+    "n_test": 29846
+  },
   "method": "Drug-Blind 0.5x",
   "dataset": "gbm",
   "split": "split4",
   "seed": 1327,
-  "strict_ood": true
+  "strict_ood": true,
+  "infer_elapsed_sec": 0.0,
+  "peak_vram_mb": 103.8,
+  "family": "drug_blind",
+  "train_elapsed_sec": 0.0,
+  "n_params": 0
 }

@@ -5,6 +5,7 @@ import sys
 from types import SimpleNamespace
 from pathlib import Path
 import numpy as np
+import scipy.sparse as sp
 import torch
 import scanpy as sc
 
@@ -50,6 +51,8 @@ def prepare(name, args):
     set_seed(args.seed)
     path, parquet = resolve_data_paths(args.dataset)
     adata = sc.read_h5ad(path)
+    if sp.issparse(adata.X) and not sp.isspmatrix_csr(adata.X):
+        adata.X = adata.X.tocsr()
     rows, meta = contract(adata, cfg, args.dataset, args.split, args.seed)
     check, _, _ = get_strict_train_indices(adata, cfg, args.split, strict_ood=True)
     np.testing.assert_array_equal(rows, check)

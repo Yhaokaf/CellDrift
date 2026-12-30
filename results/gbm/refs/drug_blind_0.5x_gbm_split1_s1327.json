@@ -26,7 +26,10 @@
     "var_ratio_all_med": 0.41243240237236023,
     "var_ratio_de_med": 0.6211522221565247,
     "sinkhorn_de": 6.467751741409302,
-    "energy_de": 0.9105982780456543
+    "energy_de": 0.9105982780456543,
+    "r2score_raw": 0.7076141238212585,
+    "cov_frob_err_de": 1.9657200722449826,
+    "gene_corr_mae_de": 0.060573089867830276
   },
   "ood_by_ct": {
     "PW034": {
@@ -47,7 +50,7 @@
       "sinkhorn_de": 6.467751741409302
     }
   },
-  "eval_elapsed_sec": 0.3,
+  "eval_elapsed_sec": 1.2,
   "clean_deg_audit": {
     "sc_var_med": 0.45277705788612366,
     "protocols": {
@@ -183,10 +186,27 @@
       }
     }
   },
-  "clean_deg_elapsed_sec": 0.12,
+  "split_info": {
+    "dataset": "gbm",
+    "split": "split1",
+    "data_seed": 1327,
+    "split_sha256": "46bdbf0a8070e69b56a5427b1db553a63e2d13df7dcfe7c2fe8f0c7fa003d647",
+    "n_train": 97213,
+    "n_removed": 11466,
+    "held_out": [
+      "PW034"
+    ],
+    "n_ood": 22395,
+    "n_test": 24303
+  },
   "method": "Drug-Blind 0.5x",
   "dataset": "gbm",
   "split": "split1",
   "seed": 1327,
-  "strict_ood": true
+  "strict_ood": true,
+  "infer_elapsed_sec": 0.14,
+  "peak_vram_mb": 190.4,
+  "family": "drug_blind",
+  "train_elapsed_sec": 0.0,
+  "n_params": 0
 }

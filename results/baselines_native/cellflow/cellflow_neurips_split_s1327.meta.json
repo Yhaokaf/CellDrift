@@ -1,0 +1,35 @@
+{
+  "split_info": {
+    "dataset": "neurips",
+    "split": "split",
+    "data_seed": 1327,
+    "split_sha256": "733117c79c0e37e7945d05c409181c77d289f6be03bf665a0420b77de34d89e1",
+    "n_train": 172131,
+    "n_removed": 4969,
+    "held_out": [
+      "Myeloid cells",
+      "T regulatory cells"
+    ],
+    "n_ood": 19920,
+    "n_test": 43039
+  },
+  "upstream": {
+    "path": "/home1/lihx/bacdiff/baseline/CellFlow",
+    "commit": "446ed6073c60ac2e8db13c4ea096a43cdec288b2",
+    "changes": []
+  },
+  "drug_rep": "CellFlow Morgan",
+  "dose": "raw",
+  "n_params": 71813732,
+  "train_elapsed_sec": 2115.2,
+  "pred_elapsed_sec": 362.9,
+  "iterations": 100000,
+  "grad_accum": 20,
+  "effective_updates": 5000,
+  "batch_size": 1024,
+  "const_noise": 0.5,
+  "pooling": "mean",
+  "n_pcs": 100,
+  "ct_rep": "scgpt",
+  "pca_max_cells": null
+}

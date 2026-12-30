@@ -1,0 +1,536 @@
+{
+  "n_valid_drugs": 128,
+  "n_anticancer_drugs": 62,
+  "anticancer_base_rate": 0.484375,
+  "cml_pathways": [
+    "KEGG_LEUKOCYTE_TRANSENDOTHELIAL_MIGRATION",
+    "KEGG_PATHWAYS_IN_CANCER",
+    "PID_PDGFRB_PATHWAY",
+    "REACTOME_RHO_GTPASE_CYCLE",
+    "REACTOME_SIGNALING_BY_RHO_GTPASES_MIRO_GTPASES_AND_RHOBTB3",
+    "REACTOME_SIGNALING_BY_THE_B_CELL_RECEPTOR_BCR",
+    "KEGG_CHRONIC_MYELOID_LEUKEMIA"
+  ],
+  "anticancer_drugs": [
+    "AR-42",
+    "AT9283",
+    "Abexinostat",
+    "Alisertib",
+    "Alvespimycin",
+    "Azacitidine",
+    "Belinostat",
+    "Bisindolylmaleimide",
+    "Bosutinib",
+    "CUDC-101",
+    "CUDC-907",
+    "Cediranib",
+    "Crizotinib",
+    "Dacinostat",
+    "Danusertib",
+    "Dasatinib",
+    "ENMD-2076",
+    "Entinostat",
+    "Enzastaurin",
+    "Fedratinib",
+    "Flavopiridol",
+    "Gandotinib",
+    "Givinostat",
+    "Glesatinib?(MGCD265)",
+    "Hesperadin",
+    "IOX2",
+    "JNJ-26854165",
+    "JNJ-7706621",
+    "JQ1",
+    "KW-2449",
+    "Ki8751",
+    "Luminespib",
+    "M344",
+    "MK-5108",
+    "Mercaptopurine",
+    "Mocetinostat",
+    "NVP-BSK805",
+    "Nilotinib",
+    "Nintedanib",
+    "Obatoclax",
+    "PFI-1",
+    "PHA-680632",
+    "Panobinostat",
+    "Pelitinib",
+    "Pracinostat",
+    "Quisinostat",
+    "RG108",
+    "Regorafenib",
+    "Resminostat",
+    "SL-327",
+    "SRT1720",
+    "Sorafenib",
+    "TAK-901",
+    "TG101209",
+    "Tacedinaline",
+    "Tanespimycin",
+    "Tozasertib",
+    "Trametinib",
+    "Trichostatin",
+    "UNC0379",
+    "Vandetanib",
+    "YM155"
+  ],
+  "models": {
+    "celldrift": {
+      "n_pred_hits": 13,
+      "strict_precision_at_k": {
+        "P@10": 0.5,
+        "P@20": 0.3,
+        "P@30": 0.2,
+        "P@40": 0.15,
+        "P@50": 0.12
+      },
+      "cont_precision_at_k": {
+        "P@10": 0.5,
+        "P@20": 0.5,
+        "P@30": 0.43333333333333335,
+        "P@40": 0.375,
+        "P@50": 0.4
+      },
+      "strict_auroc": 0.4968230694037145,
+      "strict_auprc": 0.5025572545733836,
+      "strict_nes_spearman": -0.002063314359787728,
+      "cont_auroc": 0.4046920821114369,
+      "cont_auprc": 0.4743227014249385,
+      "cont_nes_spearman": -0.20081493500340497,
+      "anticancer_path_precision_mean": 0.345814526143982,
+      "anticancer_path_recall_mean": 0.03495774317900883,
+      "noncancer_path_precision_mean": 0.024676785460236165,
+      "noncancer_path_recall_mean": 0.019524189261031364,
+      "sorafenib_cont_rank": 89,
+      "sorafenib_detail": {
+        "strict_score": 0.0,
+        "cont_score": -2.643881810670456,
+        "n_sig_cml": 0,
+        "pathways": [
+          {
+            "Term": "KEGG_PATHWAYS_IN_CANCER",
+            "NES": 3.2269568067838854,
+            "FDR q-val": 0.0
+          },
+          {
+            "Term": "KEGG_LEUKOCYTE_TRANSENDOTHELIAL_MIGRATION",
+            "NES": 2.6421084630656795,
+            "FDR q-val": 0.0
+          },
+          {
+            "Term": "REACTOME_SIGNALING_BY_RHO_GTPASES_MIRO_GTPASES_AND_RHOBTB3",
+            "NES": 2.269040636961191,
+            "FDR q-val": 1.3635786207965554e-05
+          },
+          {
+            "Term": "REACTOME_RHO_GTPASE_CYCLE",
+            "NES": 2.0922771739969392,
+            "FDR q-val": 0.0002204729253747276
+          },
+          {
+            "Term": "REACTOME_SIGNALING_BY_THE_B_CELL_RECEPTOR_BCR",
+            "NES": -0.9414716622747445,
+            "FDR q-val": 0.9316843393414075
+          },
+          {
+            "Term": "PID_PDGFRB_PATHWAY",
+            "NES": -0.8652405251741693,
+            "FDR q-val": 0.8839529798989952
+          },
+          {
+            "Term": "KEGG_CHRONIC_MYELOID_LEUKEMIA",
+            "NES": -0.8371696232215421,
+            "FDR q-val": 0.8302947141611686
+          }
+        ]
+      },
+      "top20_strict_drugs": [
+        "Flavopiridol",
+        "PD98059",
+        "Bisindolylmaleimide",
+        "Trametinib",
+        "AZ",
+        "Rigosertib",
+        "Gandotinib",
+        "2-Methoxyestradiol",
+        "Rucaparib",
+        "Bosutinib",
+        "Cediranib",
+        "AG-490",
+        "Aminoglutethimide",
+        "Pelitinib",
+        "YM155",
+        "Linifanib",
+        "Trichostatin",
+        "Meprednisone",
+        "PFI-1",
+        "Sirtinol"
+      ],
+      "top20_cont_drugs": [
+        "Flavopiridol",
+        "Pelitinib",
+        "Trametinib",
+        "Aminoglutethimide",
+        "AG-490",
+        "YM155",
+        "Linifanib",
+        "Rigosertib",
+        "Trichostatin",
+        "Meprednisone",
+        "PFI-1",
+        "Sirtinol",
+        "2-Methoxyestradiol",
+        "Bisindolylmaleimide",
+        "Tanespimycin",
+        "Disulfiram",
+        "Patupilone",
+        "SL-327",
+        "Azacitidine",
+        "PD98059"
+      ]
+    },
+    "crisp": {
+      "n_pred_hits": 128,
+      "strict_precision_at_k": {
+        "P@10": 0.3,
+        "P@20": 0.5,
+        "P@30": 0.6,
+        "P@40": 0.525,
+        "P@50": 0.48
+      },
+      "cont_precision_at_k": {
+        "P@10": 0.3,
+        "P@20": 0.5,
+        "P@30": 0.6,
+        "P@40": 0.525,
+        "P@50": 0.48
+      },
+      "strict_auroc": 0.5051319648093842,
+      "strict_auprc": 0.4844285698364997,
+      "strict_nes_spearman": 0.03716421168173588,
+      "cont_auroc": 0.5070869990224829,
+      "cont_auprc": 0.4844320212972407,
+      "cont_nes_spearman": 0.03482356453393329,
+      "anticancer_path_precision_mean": 0.46974555757838876,
+      "anticancer_path_recall_mean": 0.49815633530598663,
+      "noncancer_path_precision_mean": 0.010120774746301771,
+      "noncancer_path_recall_mean": 0.21928777182384993,
+      "sorafenib_cont_rank": 30,
+      "sorafenib_detail": {
+        "strict_score": -14.961116303961028,
+        "cont_score": -14.961116303961028,
+        "n_sig_cml": 7,
+        "pathways": [
+          {
+            "Term": "REACTOME_SIGNALING_BY_RHO_GTPASES_MIRO_GTPASES_AND_RHOBTB3",
+            "NES": -2.4818227806285784,
+            "FDR q-val": 0.0
+          },
+          {
+            "Term": "REACTOME_RHO_GTPASE_CYCLE",
+            "NES": -2.4321192124441895,
+            "FDR q-val": 0.0
+          },
+          {
+            "Term": "KEGG_CHRONIC_MYELOID_LEUKEMIA",
+            "NES": -2.104261378242259,
+            "FDR q-val": 0.003146339382995604
+          },
+          {
+            "Term": "REACTOME_SIGNALING_BY_THE_B_CELL_RECEPTOR_BCR",
+            "NES": -2.1014246227070146,
+            "FDR q-val": 0.003093459729499881
+          },
+          {
+            "Term": "KEGG_PATHWAYS_IN_CANCER",
+            "NES": -2.0620921288177025,
+            "FDR q-val": 0.0036229172601258213
+          },
+          {
+            "Term": "KEGG_LEUKOCYTE_TRANSENDOTHELIAL_MIGRATION",
+            "NES": -1.9615826253668212,
+            "FDR q-val": 0.006785314949660936
+          },
+          {
+            "Term": "PID_PDGFRB_PATHWAY",
+            "NES": -1.8178135557544612,
+            "FDR q-val": 0.017288911538610736
+          }
+        ]
+      },
+      "top20_strict_drugs": [
+        "Ivosidenib",
+        "A-366",
+        "Resveratrol",
+        "Patupilone",
+        "Clevudine",
+        "Flavopiridol",
+        "Triamcinolone",
+        "Ramelteon",
+        "Dasatinib",
+        "Nintedanib",
+        "Bisindolylmaleimide",
+        "Daphnetin",
+        "Trichostatin",
+        "Costunolide",
+        "Givinostat",
+        "Belinostat",
+        "Pelitinib",
+        "Trametinib",
+        "AC480",
+        "AR-42"
+      ],
+      "top20_cont_drugs": [
+        "Ivosidenib",
+        "A-366",
+        "Resveratrol",
+        "Patupilone",
+        "Clevudine",
+        "Flavopiridol",
+        "Triamcinolone",
+        "Ramelteon",
+        "Dasatinib",
+        "Nintedanib",
+        "Bisindolylmaleimide",
+        "Daphnetin",
+        "Trichostatin",
+        "Costunolide",
+        "Givinostat",
+        "Belinostat",
+        "Pelitinib",
+        "Trametinib",
+        "AC480",
+        "AR-42"
+      ]
+    },
+    "chemcpa": {
+      "n_pred_hits": 128,
+      "strict_precision_at_k": {
+        "P@10": 1.0,
+        "P@20": 0.75,
+        "P@30": 0.5666666666666667,
+        "P@40": 0.55,
+        "P@50": 0.54
+      },
+      "cont_precision_at_k": {
+        "P@10": 1.0,
+        "P@20": 0.75,
+        "P@30": 0.5666666666666667,
+        "P@40": 0.55,
+        "P@50": 0.54
+      },
+      "strict_auroc": 0.553763440860215,
+      "strict_auprc": 0.6237800487812226,
+      "strict_nes_spearman": 0.2677665999964182,
+      "cont_auroc": 0.553763440860215,
+      "cont_auprc": 0.6237800487812226,
+      "cont_nes_spearman": 0.2677665999964182,
+      "anticancer_path_precision_mean": 0.46938288229742015,
+      "anticancer_path_recall_mean": 0.5527008715951511,
+      "noncancer_path_precision_mean": 0.009803921568627449,
+      "noncancer_path_recall_mean": 0.23537425482459437,
+      "sorafenib_cont_rank": 45,
+      "sorafenib_detail": {
+        "strict_score": -15.605482390187781,
+        "cont_score": -15.605482390187781,
+        "n_sig_cml": 7,
+        "pathways": [
+          {
+            "Term": "REACTOME_SIGNALING_BY_RHO_GTPASES_MIRO_GTPASES_AND_RHOBTB3",
+            "NES": -2.5636964341697226,
+            "FDR q-val": 0.0
+          },
+          {
+            "Term": "REACTOME_RHO_GTPASE_CYCLE",
+            "NES": -2.392176223103588,
+            "FDR q-val": 0.0
+          },
+          {
+            "Term": "PID_PDGFRB_PATHWAY",
+            "NES": -2.341977669653374,
+            "FDR q-val": 0.00035821081485173185
+          },
+          {
+            "Term": "REACTOME_SIGNALING_BY_THE_B_CELL_RECEPTOR_BCR",
+            "NES": -2.2609562854095007,
+            "FDR q-val": 0.0005731373037627709
+          },
+          {
+            "Term": "KEGG_CHRONIC_MYELOID_LEUKEMIA",
+            "NES": -2.115415412887845,
+            "FDR q-val": 0.003152255170695241
+          },
+          {
+            "Term": "KEGG_LEUKOCYTE_TRANSENDOTHELIAL_MIGRATION",
+            "NES": -2.0079473370896213,
+            "FDR q-val": 0.0057936705706454015
+          },
+          {
+            "Term": "KEGG_PATHWAYS_IN_CANCER",
+            "NES": -1.9233130278741288,
+            "FDR q-val": 0.010820437027935073
+          }
+        ]
+      },
+      "top20_strict_drugs": [
+        "Panobinostat",
+        "Quisinostat",
+        "AR-42",
+        "Abexinostat",
+        "Pracinostat",
+        "Dacinostat",
+        "CUDC-907",
+        "Trichostatin",
+        "Belinostat",
+        "Givinostat",
+        "M344",
+        "Resminostat",
+        "Mocetinostat",
+        "Entacapone",
+        "Navitoclax",
+        "Aminoglutethimide",
+        "Tanespimycin",
+        "Toremifene",
+        "Pirarubicin",
+        "JNJ-7706621"
+      ],
+      "top20_cont_drugs": [
+        "Panobinostat",
+        "Quisinostat",
+        "AR-42",
+        "Abexinostat",
+        "Pracinostat",
+        "Dacinostat",
+        "CUDC-907",
+        "Trichostatin",
+        "Belinostat",
+        "Givinostat",
+        "M344",
+        "Resminostat",
+        "Mocetinostat",
+        "Entacapone",
+        "Navitoclax",
+        "Aminoglutethimide",
+        "Tanespimycin",
+        "Toremifene",
+        "Pirarubicin",
+        "JNJ-7706621"
+      ]
+    },
+    "cellflow": {
+      "n_pred_hits": 0,
+      "strict_precision_at_k": {
+        "P@10": 0.0,
+        "P@20": 0.0,
+        "P@30": 0.0,
+        "P@40": 0.0,
+        "P@50": 0.0
+      },
+      "cont_precision_at_k": {
+        "P@10": 0.7,
+        "P@20": 0.6,
+        "P@30": 0.4666666666666667,
+        "P@40": 0.425,
+        "P@50": 0.4
+      },
+      "strict_auroc": 0.5,
+      "strict_auprc": 0.484375,
+      "strict_nes_spearman": 0.0,
+      "cont_auroc": 0.3712121212121212,
+      "cont_auprc": 0.49372033922357617,
+      "cont_nes_spearman": -0.2921345108896784,
+      "anticancer_path_precision_mean": 0.12215821812596005,
+      "anticancer_path_recall_mean": 0.004889073740273365,
+      "noncancer_path_precision_mean": 0.0,
+      "noncancer_path_recall_mean": 0.0,
+      "sorafenib_cont_rank": 91,
+      "sorafenib_detail": {
+        "strict_score": 0.0,
+        "cont_score": -7.8267802682062735,
+        "n_sig_cml": 0,
+        "pathways": [
+          {
+            "Term": "PID_PDGFRB_PATHWAY",
+            "NES": -1.6839458604469002,
+            "FDR q-val": 0.11122928620756597
+          },
+          {
+            "Term": "REACTOME_SIGNALING_BY_THE_B_CELL_RECEPTOR_BCR",
+            "NES": -1.5052915969517477,
+            "FDR q-val": 0.19691331913179816
+          },
+          {
+            "Term": "REACTOME_RHO_GTPASE_CYCLE",
+            "NES": -1.4364854335280561,
+            "FDR q-val": 0.24889968913015234
+          },
+          {
+            "Term": "KEGG_CHRONIC_MYELOID_LEUKEMIA",
+            "NES": -1.33033291453059,
+            "FDR q-val": 0.3204121743687339
+          },
+          {
+            "Term": "KEGG_LEUKOCYTE_TRANSENDOTHELIAL_MIGRATION",
+            "NES": 1.2788580204798763,
+            "FDR q-val": 0.2971492198738519
+          },
+          {
+            "Term": "REACTOME_SIGNALING_BY_RHO_GTPASES_MIRO_GTPASES_AND_RHOBTB3",
+            "NES": -1.0867873608091376,
+            "FDR q-val": 0.5741154877558006
+          },
+          {
+            "Term": "KEGG_PATHWAYS_IN_CANCER",
+            "NES": -0.7839371019398416,
+            "FDR q-val": 0.8624180525615928
+          }
+        ]
+      },
+      "top20_strict_drugs": [
+        "YM155",
+        "Bisindolylmaleimide",
+        "Flavopiridol",
+        "Rigosertib",
+        "Patupilone",
+        "JQ1",
+        "Alvespimycin",
+        "PFI-1",
+        "Nilotinib",
+        "Raltitrexed",
+        "Bosutinib",
+        "Enzastaurin",
+        "Decitabine",
+        "Azacitidine",
+        "Baricitinib",
+        "NVP-BSK805",
+        "Daphnetin",
+        "UNC0379",
+        "Linifanib",
+        "Cerdulatinib"
+      ],
+      "top20_cont_drugs": [
+        "YM155",
+        "Bisindolylmaleimide",
+        "Flavopiridol",
+        "Rigosertib",
+        "Patupilone",
+        "JQ1",
+        "Alvespimycin",
+        "PFI-1",
+        "Nilotinib",
+        "Raltitrexed",
+        "Bosutinib",
+        "Enzastaurin",
+        "Decitabine",
+        "Azacitidine",
+        "Baricitinib",
+        "NVP-BSK805",
+        "Daphnetin",
+        "UNC0379",
+        "Linifanib",
+        "Cerdulatinib"
+      ]
+    }
+  }
+}

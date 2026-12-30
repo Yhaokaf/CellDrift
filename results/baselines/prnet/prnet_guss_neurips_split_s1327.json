@@ -1,0 +1,362 @@
+{
+  "ood": {
+    "n_groups": 154,
+    "r2score": 0.5503371725608777,
+    "r2score_de": 0.09859793604194343,
+    "r2score_de_raw": -30.116885838570532,
+    "r2score_de100": 0.1265684761010207,
+    "r2score_de100_raw": -47.631556524858844,
+    "r2_delta_de_med": -2.5252790451049805,
+    "pearson": 0.9180170700147554,
+    "pearson_de": 0.3517427283169871,
+    "pearson_de100": 0.4223365636439253,
+    "mse": 0.692566249567967,
+    "mse_de": 1.6970921583691394,
+    "mse_de100": 1.4262198881403385,
+    "pearson_delta": 0.13870704429399514,
+    "pearson_delta_de": 0.4434440338805729,
+    "pearson_delta_de100": 0.4035157249248647,
+    "spearman_delta": 0.18296170287202435,
+    "spearman_delta_de": 0.560504513493709,
+    "spearman_delta_de100": 0.5662519238936881,
+    "sign_acc_de": 0.857922077922078,
+    "sign_acc_de100": 0.8411688311688313,
+    "sign_acc_top20": 0.9074675324675324,
+    "shrink_de_med": 0.6155451728644183,
+    "var_ratio_all_med": 0.7677420973777771,
+    "var_ratio_de_med": 1.0788467526435852,
+    "sinkhorn_de": 92.40512123355617,
+    "energy_de": 4.0082286147328166,
+    "r2score_raw": 0.5079145954026805,
+    "cov_frob_err_de": 29.699729387007434,
+    "gene_corr_mae_de": 0.07933888756125779
+  },
+  "ood_by_ct": {
+    "Myeloid cells": {
+      "n": 14,
+      "r2score_de": 0.06278644715036664,
+      "r2score_de100": 0.0,
+      "pearson_de": 0.7348417458789689,
+      "pearson_de100": 0.7495417318173817,
+      "mse_de": 13.28335788846016,
+      "pearson_delta": 0.020258719933086207,
+      "pearson_delta_de": 0.018453879547970637,
+      "pearson_delta_de100": 0.06505074884210314,
+      "spearman_delta_de": 0.18615674841365112,
+      "spearman_delta_de100": 0.24912262654836906,
+      "sign_acc_de": 0.6685714285714287,
+      "shrink_de_med": 3.2488043742226056,
+      "var_ratio_all_med": 1.002976894378662,
+      "sinkhorn_de": 501.41944476536344
+    },
+    "T regulatory cells": {
+      "n": 140,
+      "r2score_de": 0.10217908493110112,
+      "r2score_de100": 0.13922532371112278,
+      "pearson_de": 0.3134328265607889,
+      "pearson_de100": 0.3896160468265797,
+      "mse_de": 0.5384655853600374,
+      "pearson_delta": 0.15055187673008602,
+      "pearson_delta_de": 0.48594304931383314,
+      "pearson_delta_de100": 0.4373622225331409,
+      "spearman_delta_de": 0.5979392900017149,
+      "spearman_delta_de100": 0.5979648536282198,
+      "sign_acc_de": 0.8768571428571428,
+      "shrink_de_med": 0.6047599771662842,
+      "var_ratio_all_med": 0.7648488581180573,
+      "sinkhorn_de": 51.50368888037546
+    }
+  },
+  "ood_by_specificity": {
+    "Q1_Specific": {
+      "n": 39,
+      "mse_de": 0.5118502977853402,
+      "pearson_delta_de": 0.5999260697609339,
+      "spearman_delta_de": 0.6094807153630684,
+      "sign_acc_de": 0.8615384615384616,
+      "sinkhorn_de": 51.735747899764625
+    },
+    "Q2": {
+      "n": 38,
+      "mse_de": 1.178331811471205,
+      "pearson_delta_de": 0.5195605132581764,
+      "spearman_delta_de": 0.5715271371706576,
+      "sign_acc_de": 0.8552631578947366,
+      "sinkhorn_de": 76.53119428534256
+    },
+    "Q3": {
+      "n": 38,
+      "mse_de": 3.239582361555413,
+      "pearson_delta_de": 0.35326850740851734,
+      "spearman_delta_de": 0.5402893789094585,
+      "sign_acc_de": 0.8521052631578948,
+      "sinkhorn_de": 147.6890132803666
+    },
+    "Q4_Conserved": {
+      "n": 38,
+      "mse_de": 1.835823230445385,
+      "pearson_delta_de": 0.30437961691304255,
+      "spearman_delta_de": 0.5146016301257346,
+      "sign_acc_de": 0.8594736842105264,
+      "sinkhorn_de": 92.58026444284539
+    }
+  },
+  "eval_elapsed_sec": 13.03,
+  "clean_deg_audit": {
+    "sc_var_med": 0.7677420973777771,
+    "protocols": {
+      "official_50": {
+        "n_groups": 154,
+        "avg_genes": 50.0,
+        "r2_de": 0.09859793604194343,
+        "p_de": 0.3517427283169871,
+        "mse_de": 1.6970921583691394,
+        "p_d_de": 0.4434440310609031,
+        "sp_d_de": 0.560504513493709,
+        "sign_acc": 0.857922077922078,
+        "shrink_med": 0.6155451728644183,
+        "sinkhorn": 92.2094892402748,
+        "by_ct": {
+          "Myeloid cells": {
+            "n": 14,
+            "avg_genes": 50.0,
+            "r2_de": 0.06278644715036664,
+            "p_de": 0.7348417458789689,
+            "mse_de": 13.28335788846016,
+            "p_d_de": 0.018453886466366903,
+            "sp_d_de": 0.18615674841365112,
+            "sign_acc": 0.6685714285714287,
+            "shrink_med": 3.2488043742226056,
+            "sinkhorn": 499.2365245819092
+          },
+          "T regulatory cells": {
+            "n": 140,
+            "avg_genes": 50.0,
+            "r2_de": 0.10217908493110112,
+            "p_de": 0.3134328265607889,
+            "mse_de": 0.5384655853600374,
+            "p_d_de": 0.4859430455203567,
+            "sp_d_de": 0.5979392900017149,
+            "sign_acc": 0.8768571428571428,
+            "shrink_med": 0.6047599771662842,
+            "sinkhorn": 51.506785706111366
+          }
+        }
+      },
+      "official_expr": {
+        "n_groups": 25,
+        "avg_genes": 24.04,
+        "r2_de": 0.09562997817993164,
+        "p_de": 0.7236894088983535,
+        "mse_de": 18.83458203136921,
+        "p_d_de": 0.15817079888656735,
+        "sp_d_de": 0.24367706532629327,
+        "sign_acc": 0.5592801598577095,
+        "shrink_med": 1.4219669583575087,
+        "sinkhorn": 332.62665517807005,
+        "by_ct": {
+          "Myeloid cells": {
+            "n": 11,
+            "avg_genes": 30.09090909090909,
+            "r2_de": 0.0,
+            "p_de": 0.6862258775667711,
+            "mse_de": 30.516764294017445,
+            "p_d_de": 0.04001910916783593,
+            "sp_d_de": 0.02087266391052633,
+            "sign_acc": 0.5095171386181394,
+            "shrink_med": 3.2402914876038786,
+            "sinkhorn": 613.1618666215377
+          },
+          "T regulatory cells": {
+            "n": 14,
+            "avg_genes": 19.285714285714285,
+            "r2_de": 0.17076781817844935,
+            "p_de": 0.7531250406588826,
+            "mse_de": 9.655724539288453,
+            "p_d_de": 0.2510042693798563,
+            "sp_d_de": 0.41873766643868165,
+            "sign_acc": 0.598379676545943,
+            "shrink_med": 0.9024697067881869,
+            "sinkhorn": 112.20613190105983
+          }
+        }
+      },
+      "upreg_25": {
+        "n_groups": 154,
+        "avg_genes": 25.0,
+        "r2_de": 0.0,
+        "p_de": 0.6778929487064287,
+        "mse_de": 6.511333420679167,
+        "p_d_de": -0.01785174693440559,
+        "sp_d_de": -0.036003996003995994,
+        "sign_acc": 0.08337662337662338,
+        "shrink_med": 0.8322741717968627,
+        "sinkhorn": 154.94670486450195,
+        "by_ct": {
+          "Myeloid cells": {
+            "n": 14,
+            "avg_genes": 25.0,
+            "r2_de": 0.0,
+            "p_de": 0.14648963989956038,
+            "mse_de": 13.78300530569894,
+            "p_d_de": -0.11151348573288747,
+            "sp_d_de": -0.20538461538461542,
+            "sign_acc": 0.22857142857142865,
+            "shrink_med": 2.0951334969921698,
+            "sinkhorn": 251.85682896205358
+          },
+          "T regulatory cells": {
+            "n": 140,
+            "avg_genes": 25.0,
+            "r2_de": 0.0,
+            "p_de": 0.7310332795871156,
+            "mse_de": 5.784166232177189,
+            "p_d_de": -0.0084855730545574,
+            "sp_d_de": -0.01906593406593406,
+            "sign_acc": 0.06885714285714287,
+            "shrink_med": 0.8095836436618442,
+            "sinkhorn": 145.2556924547468
+          }
+        }
+      },
+      "balanced_50": {
+        "n_groups": 154,
+        "avg_genes": 50.0,
+        "r2_de": 0.0,
+        "p_de": 0.4208756278982604,
+        "mse_de": 4.141147790017066,
+        "p_d_de": 0.5723975850994905,
+        "sp_d_de": 0.541386632575108,
+        "sign_acc": 0.5302597402597402,
+        "shrink_med": 1.2296429121223906,
+        "sinkhorn": 267.2043266791802,
+        "by_ct": {
+          "Myeloid cells": {
+            "n": 14,
+            "avg_genes": 50.0,
+            "r2_de": 0.0,
+            "p_de": 0.12524803634732962,
+            "mse_de": 12.665733678000313,
+            "p_d_de": 0.09767674934118986,
+            "sp_d_de": 0.13369233407648773,
+            "sign_acc": 0.4942857142857143,
+            "shrink_med": 2.340981408257595,
+            "sinkhorn": 506.12896510532926
+          },
+          "T regulatory cells": {
+            "n": 140,
+            "avg_genes": 50.0,
+            "r2_de": 0.0,
+            "p_de": 0.45043838705335343,
+            "mse_de": 3.2886892012187414,
+            "p_d_de": 0.6198696686753205,
+            "sp_d_de": 0.58215606242497,
+            "sign_acc": 0.5338571428571429,
+            "shrink_med": 1.216696671472952,
+            "sinkhorn": 243.3118628365653
+          }
+        }
+      },
+      "expressed_50": {
+        "n_groups": 154,
+        "avg_genes": 50.0,
+        "r2_de": 0.01897094737399708,
+        "p_de": 0.4848553506391389,
+        "mse_de": 3.8410727462985297,
+        "p_d_de": 0.5202424571389792,
+        "sp_d_de": 0.445542788543989,
+        "sign_acc": 0.5942857142857143,
+        "shrink_med": 1.2421764372804556,
+        "sinkhorn": 258.0396507560433,
+        "by_ct": {
+          "Myeloid cells": {
+            "n": 14,
+            "avg_genes": 50.0,
+            "r2_de": 0.0,
+            "p_de": 0.12166055664420128,
+            "mse_de": 12.486271381378174,
+            "p_d_de": 0.12108416768855282,
+            "sp_d_de": 0.12626307665923514,
+            "sign_acc": 0.45428571428571424,
+            "shrink_med": 2.1859418282470333,
+            "sinkhorn": 504.1694008963449
+          },
+          "T regulatory cells": {
+            "n": 140,
+            "avg_genes": 50.0,
+            "r2_de": 0.02086804211139679,
+            "p_de": 0.5211748300386326,
+            "mse_de": 2.9765528827905654,
+            "p_d_de": 0.5601582860840219,
+            "sp_d_de": 0.47747075973246433,
+            "sign_acc": 0.6082857142857142,
+            "shrink_med": 1.228003883641738,
+            "sinkhorn": 233.42667574201312
+          }
+        }
+      }
+    }
+  },
+  "split_info": {
+    "dataset": "neurips",
+    "split": "split",
+    "data_seed": 1327,
+    "split_sha256": "733117c79c0e37e7945d05c409181c77d289f6be03bf665a0420b77de34d89e1",
+    "n_train": 172131,
+    "n_removed": 4969,
+    "held_out": [
+      "Myeloid cells",
+      "T regulatory cells"
+    ],
+    "n_ood": 19920,
+    "n_test": 43039
+  },
+  "method": "PRnet (SciPlex, Gaussian)",
+  "dataset": "neurips",
+  "split": "split",
+  "seed": 1327,
+  "strict_ood": true,
+  "infer_elapsed_sec": 3.26,
+  "peak_vram_mb": 1415.7,
+  "family": "prnet",
+  "upstream": {
+    "path": "/home1/lihx/bacdiff/baseline/PRnet",
+    "commit": "f19174bde3ed2633f54c7831799cc38c4ffc7a0d",
+    "changes": []
+  },
+  "model_options": {
+    "batch_size": 512,
+    "comb_num": 1,
+    "split_key": "split",
+    "x_dimension": 18211,
+    "hidden_layer_sizes": [
+      128
+    ],
+    "z_dimension": 64,
+    "adaptor_layer_sizes": [
+      128
+    ],
+    "comb_dimension": 64,
+    "drug_dimension": 1024,
+    "dr_rate": 0.05,
+    "n_genes": 20,
+    "loss": [
+      "GUSS"
+    ],
+    "obs_key": "cov_drug_name",
+    "seed": 1327
+  },
+  "training": {
+    "n_epochs": 100,
+    "lr": 0.001,
+    "weight_decay": 1e-08,
+    "scheduler_factor": 0.5,
+    "scheduler_patience": 5
+  },
+  "epochs_completed": 23,
+  "monitor": "strict train only",
+  "selection": "minimum training monitor MSE",
+  "pairing": "type_donor",
+  "train_elapsed_sec": 2929.782022761181,
+  "n_params": 7203142
+}

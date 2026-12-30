@@ -1,0 +1,35 @@
+{
+  "split_info": {
+    "dataset": "neurips",
+    "split": "split2",
+    "data_seed": 1327,
+    "split_sha256": "ea6db8a519d52d58f31bd62bbf9f4f3776b3fe34d8fc7248c6d6cb2c24e0cbf5",
+    "n_train": 79669,
+    "n_removed": 11382,
+    "held_out": [
+      "B cells",
+      "T cells CD4+"
+    ],
+    "n_ood": 129068,
+    "n_test": 19940
+  },
+  "upstream": {
+    "path": "/home1/lihx/bacdiff/baseline/CellFlow",
+    "commit": "446ed6073c60ac2e8db13c4ea096a43cdec288b2",
+    "changes": []
+  },
+  "drug_rep": "CellFlow Morgan",
+  "dose": "raw",
+  "n_params": 71813732,
+  "train_elapsed_sec": 2070.3,
+  "pred_elapsed_sec": 2914.8,
+  "iterations": 100000,
+  "grad_accum": 20,
+  "effective_updates": 5000,
+  "batch_size": 1024,
+  "const_noise": 0.5,
+  "pooling": "mean",
+  "n_pcs": 100,
+  "ct_rep": "scgpt",
+  "pca_max_cells": null
+}

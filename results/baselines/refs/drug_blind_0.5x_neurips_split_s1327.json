@@ -1,103 +1,4 @@
 {
-  "iid": {
-    "n_groups": 429,
-    "r2score": 0.6557456834332926,
-    "r2score_de": 0.40946372280587684,
-    "r2score_de_raw": -0.19787240598029468,
-    "r2score_de100": 0.4808757988723008,
-    "r2score_de100_raw": -0.07254963738101346,
-    "r2_delta_de_med": -2.066383123397827,
-    "pearson": 0.9685995220304369,
-    "pearson_de": 0.7142546733012011,
-    "pearson_de100": 0.7864664457130544,
-    "mse": 0.3372289798545949,
-    "mse_de": 2.658257640183997,
-    "mse_de100": 2.159116668975505,
-    "pearson_delta": 0.070686836241764,
-    "pearson_delta_de": 0.37746407074358806,
-    "pearson_delta_de100": 0.31415325001078614,
-    "spearman_delta": 0.13250725677460604,
-    "spearman_delta_de": 0.5944790679318882,
-    "spearman_delta_de100": 0.616787278363076,
-    "sign_acc_de": 0.8623310023310023,
-    "sign_acc_de100": 0.8801631701631701,
-    "sign_acc_top20": 0.8497668997668998,
-    "shrink_de_med": 1.140616176141383,
-    "var_ratio_all_med": 0.4877550005912781,
-    "var_ratio_de_med": 0.6265585422515869,
-    "sinkhorn_de": 92.25311828743328,
-    "energy_de": 4.641633298708286
-  },
-  "iid_by_ct": {
-    "B cells": {
-      "n": 14,
-      "r2score_de": 0.5967952481337956,
-      "r2score_de100": 0.6183744158063617,
-      "pearson_de": 0.9405620481286731,
-      "pearson_de100": 0.9524080838475909,
-      "mse_de": 2.6146327251335606,
-      "pearson_delta": 0.05807126236946455,
-      "pearson_delta_de": 0.035755837868366926,
-      "pearson_delta_de100": 0.03694772088368024,
-      "spearman_delta_de": 0.5372320356714114,
-      "spearman_delta_de100": 0.5626179760833225,
-      "sign_acc_de": 0.8814285714285717,
-      "shrink_de_med": 1.6466942247147052,
-      "var_ratio_all_med": 0.487071692943573,
-      "sinkhorn_de": 98.10100022384098
-    },
-    "NK cells": {
-      "n": 139,
-      "r2score_de": 0.5558389596801867,
-      "r2score_de100": 0.6161032130392335,
-      "pearson_de": 0.7963907328440989,
-      "pearson_de100": 0.8681053418478519,
-      "mse_de": 1.447028898301521,
-      "pearson_delta": 0.09401803742424189,
-      "pearson_delta_de": 0.5271669292634875,
-      "pearson_delta_de100": 0.45182025376724066,
-      "spearman_delta_de": 0.7415350600671922,
-      "spearman_delta_de100": 0.7643161150647438,
-      "sign_acc_de": 0.9215827338129498,
-      "shrink_de_med": 1.042541350729307,
-      "var_ratio_all_med": 0.4879083037376404,
-      "sinkhorn_de": 57.04621259342852
-    },
-    "T cells CD4+": {
-      "n": 144,
-      "r2score_de": 0.4946552767521805,
-      "r2score_de100": 0.5479072738024924,
-      "pearson_de": 0.9337649352641569,
-      "pearson_de100": 0.9483021346645223,
-      "mse_de": 5.071848869675402,
-      "pearson_delta": 0.08754111549610065,
-      "pearson_delta_de": -0.03159823821301365,
-      "pearson_delta_de100": 0.0053327088502960075,
-      "spearman_delta_de": 0.18267240229425105,
-      "spearman_delta_de100": 0.22369728639530617,
-      "sign_acc_de": 0.7301388888888889,
-      "shrink_de_med": 2.4178333819687605,
-      "var_ratio_all_med": 0.495302677154541,
-      "sinkhorn_de": 168.44086670213275
-    },
-    "T cells CD8+": {
-      "n": 132,
-      "r2score_de": 0.1425214269847581,
-      "r2score_de100": 0.25076880193117895,
-      "pearson_de": 0.36429487597761734,
-      "pearson_de100": 0.5063503191552379,
-      "mse_de": 1.3053364802264806,
-      "pearson_delta": 0.029069903341940408,
-      "pearson_delta_de": 0.7023139981355405,
-      "pearson_delta_de100": 0.5354814455618687,
-      "spearman_delta_de": 0.894939942149003,
-      "spearman_delta_de100": 0.8960056175581033,
-      "sign_acc_de": 0.9421212121212122,
-      "shrink_de_med": 0.49999999843959986,
-      "var_ratio_all_med": 0.46456103026866913,
-      "sinkhorn_de": 45.592919595313795
-    }
-  },
   "ood": {
     "n_groups": 154,
     "r2score": 0.6504033800069388,
@@ -125,7 +26,10 @@
     "var_ratio_all_med": 0.48654767870903015,
     "var_ratio_de_med": 0.6584057211875916,
     "sinkhorn_de": 40.85029916020183,
-    "energy_de": 3.0687907516182245
+    "energy_de": 3.0687907516182245,
+    "r2score_raw": 0.6504033800069388,
+    "cov_frob_err_de": 6.519454224168636,
+    "gene_corr_mae_de": 0.06787694659229222
   },
   "ood_by_ct": {
     "Myeloid cells": {
@@ -197,7 +101,7 @@
       "sinkhorn_de": 46.2268190634878
     }
   },
-  "eval_elapsed_sec": 38.41,
+  "eval_elapsed_sec": 6.93,
   "clean_deg_audit": {
     "sc_var_med": 0.48654767870903015,
     "protocols": {
@@ -393,10 +297,28 @@
       }
     }
   },
-  "clean_deg_elapsed_sec": 7.97,
+  "split_info": {
+    "dataset": "neurips",
+    "split": "split",
+    "data_seed": 1327,
+    "split_sha256": "733117c79c0e37e7945d05c409181c77d289f6be03bf665a0420b77de34d89e1",
+    "n_train": 172131,
+    "n_removed": 4969,
+    "held_out": [
+      "Myeloid cells",
+      "T regulatory cells"
+    ],
+    "n_ood": 19920,
+    "n_test": 43039
+  },
   "method": "Drug-Blind 0.5x",
   "dataset": "neurips",
   "split": "split",
   "seed": 1327,
-  "strict_ood": true
+  "strict_ood": true,
+  "infer_elapsed_sec": 0.53,
+  "peak_vram_mb": 1114.8,
+  "family": "drug_blind",
+  "train_elapsed_sec": 0.0,
+  "n_params": 0
 }

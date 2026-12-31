@@ -51,6 +51,8 @@ METHOD_ORDER = [
     "chemcpa",
     "prnet",
     "squidiff",
+    "cellot",
+    "scgen",
     "naive_additive",
     "no_change",
     "drug_blind",

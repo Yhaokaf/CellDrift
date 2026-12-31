@@ -1,8 +1,11 @@
-"""Publish unified strict native v2 benchmark results across all 4 datasets (21 splits, 189 rows).
+"""Publish unified strict native v2 benchmark results across all 4 datasets (21 splits, 221 rows).
 
 Overwrites legacy pre-audit result directories in `results/` using strictly verified
 outputs from `results/baselines_native/` so every dataset, table, CSV, and markdown
 report across the repository shares one single zero-leakage strict native protocol.
+Includes all 8 learned models (6 chemical-conditioned models across all 21 splits +
+official unmodified CellOT and scGen across all 16 seen-drug splits; strictly N/A on
+the 5 unseen-drug splits) and 3 reference baselines.
 """
 
 from __future__ import annotations
@@ -23,10 +26,14 @@ METHOD_ORDER = [
     "chemCPA (Lightning, decoder mean)",
     "PRnet (SciPlex, Gaussian)",
     "Squidiff (pca, DDIM-50)",
+    "CellOT (AE-50, official ICNN)",
+    "scGen (official VAE)",
     "Naive Additive",
     "No-Change Control",
     "Drug-Blind 0.5x",
 ]
+
+LEARNED_METHODS = METHOD_ORDER[:8]
 
 SHORT_NAME = {
     "CellDrift (Full)": "**CellDrift v2 (Full)**",
@@ -35,6 +42,8 @@ SHORT_NAME = {
     "chemCPA (Lightning, decoder mean)": "chemCPA (Lightning mean)",
     "PRnet (SciPlex, Gaussian)": "PRnet (SciPlex Gaussian)",
     "Squidiff (pca, DDIM-50)": "Squidiff (PCA DDIM-50)",
+    "CellOT (AE-50, official ICNN)": "CellOT (AE-50 ICNN)",
+    "scGen (official VAE)": "scGen (official VAE)",
     "Naive Additive": "*Naive Additive*",
     "No-Change Control": "*No-Change Control*",
     "Drug-Blind 0.5x": "*Drug-Blind 0.5x*",
@@ -82,7 +91,7 @@ def reset_dir(path: Path) -> None:
 
 def copy_matching_jsons(dst: Path, patterns: list[str]) -> int:
     count = 0
-    for sub in ("celldrift", "cellflow", "crisp", "chemcpa", "prnet", "squidiff", "refs"):
+    for sub in ("celldrift", "cellflow", "crisp", "chemcpa", "prnet", "squidiff", "cellot", "scgen", "refs"):
         sdir = NATIVE / sub
         if not sdir.exists():
             continue
@@ -99,7 +108,9 @@ def copy_matching_jsons(dst: Path, patterns: list[str]) -> int:
 
 def main() -> None:
     df = pd.read_csv(NATIVE / "matched_s1327.csv")
-    assert len(df) == 189, f"Expected 189 verified rows (21 splits x 9 methods), got {len(df)}"
+    assert len(df) == 221, (
+        f"Expected 221 verified rows (21 splits x 9 methods + 16 seen-drug splits x 2 [CellOT, scGen]), got {len(df)}"
+    )
 
     # Clean obsolete legacy single-plate / v1 artifacts
     for obsolete in (
@@ -136,7 +147,7 @@ def main() -> None:
     b_md = [
         "# Unified Strict Native Baselines: NeurIPS 2023 PBMC & SciPlex3 Cancer",
         "",
-        "All 6 learned models (`CellDrift v2`, `CellFlow`, `CRISP per-cell FM`, `chemCPA Lightning`, `PRnet`, `Squidiff`) and 3 reference baselines evaluated under the identical `split_sha256`-verified zero-leakage protocol (`seed=1327`).",
+        "All 8 learned models (`CellDrift v2`, `CellFlow`, `CRISP per-cell FM`, `chemCPA Lightning`, `PRnet`, `Squidiff`, `CellOT AE-50 ICNN`, `scGen official VAE`) and 3 reference baselines evaluated under the identical `split_sha256`-verified zero-leakage protocol (`seed=1327`).",
         "",
         "## 1. NeurIPS 2023 PBMC (3-Split Macro Avg, 240K Cells, 18,211 Genes)",
         "",
@@ -206,7 +217,7 @@ def main() -> None:
     d_md = [
         "# Dual Zero-Shot Benchmark (Unseen Cell Types/Organs + Unseen Drugs)",
         "",
-        "Strict `unseen_ct_unseen_drug` evaluation across both **SciPlex3** (`split_drugs`, `split_drugs2`, `split_drugs3`) and **Tahoe-100M Cross-Plate** (`split_dual_f2`, 1,656 True Dual Zero-Shot groups).",
+        "Strict `unseen_ct_unseen_drug` evaluation across both **SciPlex3** (`split_drugs`, `split_drugs2`, `split_drugs3`) and **Tahoe-100M Cross-Plate** (`split_dual_f2`, 1,656 True Dual Zero-Shot groups). `CellOT` and `scGen` are strictly **`N/A`** on unseen-drug splits because neither incorporates a chemical structure encoder.",
         "",
         "## 1. SciPlex3 Dual Zero-Shot (3-Split Macro Avg, `unseen_ct_unseen_drug`)",
         "",
@@ -297,7 +308,7 @@ def main() -> None:
     shutil.copy2(seed_src, idir / "celldrift_v2_all_benchmarks_3seed.csv")
 
     eff = (
-        df[df["method"].isin(METHOD_ORDER[:6])]
+        df[df["method"].isin(LEARNED_METHODS)]
         .groupby("method")
         .agg(
             n_splits=("split", "count"),
@@ -306,7 +317,7 @@ def main() -> None:
             median_infer_sec=("infer_sec", "median"),
             median_params_m=("n_params", lambda x: x.median() / 1e6),
         )
-        .reindex(METHOD_ORDER[:6])
+        .reindex(LEARNED_METHODS)
         .reset_index()
     )
     eff.to_csv(idir / "compute_efficiency_all21splits.csv", index=False)
@@ -362,9 +373,9 @@ def main() -> None:
         )
     i_md += [
         "",
-        "## 4. Compute & Parameter Efficiency Across All 21 Splits (`seed=1327`)",
+        "## 4. Compute & Parameter Efficiency Across All Applicable Splits (`seed=1327`)",
         "",
-        "| Method | Splits | Median Params (M) | Median Train (s) | Total 21-Split Train (h) | Median Infer (s) |",
+        "| Method | Splits | Median Params (M) | Median Train (s) | Total Train (h) | Median Infer (s) |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for _, r in eff.iterrows():
@@ -380,9 +391,9 @@ def main() -> None:
     t_rep = df[df["dataset"] == "tahoe_rep"]
     t_nd = df[(df["dataset"] == "tahoe_crossplate") & (df["split"] == "split_newdrug")]
     master = [
-        "# CellDrift — Unified Strict Native Benchmark Master Report (4 Datasets · 21 Splits · 189 Verified Runs)",
+        "# CellDrift — Unified Strict Native Benchmark Master Report (4 Datasets · 21 Splits · 221 Verified Runs)",
         "",
-        "> **Strict Protocol Guarantee**: Every single result across all 4 multi-scale benchmarks (`Multi-Plate Tahoe-100M`, `SciPlex3 Cancer`, `NeurIPS 2023 PBMC`, `GBM Patient Tumor`) uses the **exact same 6 learned models** (`CellDrift v2`, `CellFlow`, `CRISP per-cell FM`, `chemCPA Lightning`, `PRnet`, `Squidiff`), 3 reference baselines, `split_sha256`-verified zero-leakage splits, and unified `CleanDEGAuditor` GPU evaluator. All pre-audit legacy results have been replaced.",
+        "> **Strict Protocol Guarantee**: Every single result across all 4 multi-scale benchmarks (`Multi-Plate Tahoe-100M`, `SciPlex3 Cancer`, `NeurIPS 2023 PBMC`, `GBM Patient Tumor`) uses the **exact same 8 learned models** (`CellDrift v2`, `CellFlow`, `CRISP per-cell FM`, `chemCPA Lightning`, `PRnet`, `Squidiff`, plus unmodified official `CellOT AE-50 ICNN` and `scGen VAE` across all 16 seen-drug splits; strictly `N/A` on the 5 unseen-drug splits), 3 reference baselines, `split_sha256`-verified zero-leakage splits, and unified `CleanDEGAuditor` GPU evaluator. All pre-audit legacy results have been replaced.",
         "",
         "## 1. Multi-Plate Tahoe-100M (`tahoe_clean3` 5-Fold Leave-Organ-Out, 44/48 Lines, 11,758 OOD Groups)",
         "",
@@ -431,7 +442,7 @@ def main() -> None:
         "- **K562 GSEA & Debiased Potency Audit**: [`k562_drug_screening/k562_gsea_summary.md`](k562_drug_screening/k562_gsea_summary.md)",
         "- **Co-Expression, 4-Dose, 3-Seed Stability & Compute Efficiency**: [`icml_analyses/icml_analyses_report.md`](icml_analyses/icml_analyses_report.md)",
         "- **CellDrift v2 8-Variant Mechanistic Ablations**: [`ablations/ablation_summary.md`](ablations/ablation_summary.md)",
-        "- **Canonical Cohort-Matched CSV (189 rows)**: [`baselines_native/matched_s1327.csv`](baselines_native/matched_s1327.csv)",
+        "- **Canonical Cohort-Matched CSV (221 rows)**: [`baselines_native/matched_s1327.csv`](baselines_native/matched_s1327.csv)",
     ]
     (RES / "UNIFIED_BENCHMARK_MASTER_REPORT.md").write_text("\n".join(master) + "\n")
     print("Successfully published unified strict native v2 results across all legacy directories.")

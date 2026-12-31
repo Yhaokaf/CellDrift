@@ -22,6 +22,8 @@ from audit_metrics import evaluate_fairness_unified, save_audit_result
 # Keep the new integrations local to the audit, without changing the legacy runners.
 AUDIT_REPOS = {
     "prnet": Path("/home1/lihx/bacdiff/baseline/PRnet"),
+    "cellot": Path("/home1/lihx/bacdiff/baseline/cellot"),
+    "scgen": Path("/home1/lihx/bacdiff/baseline/scgen"),
 }
 
 

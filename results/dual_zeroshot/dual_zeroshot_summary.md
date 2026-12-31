@@ -1,6 +1,6 @@
 # Dual Zero-Shot Benchmark (Unseen Cell Types/Organs + Unseen Drugs)
 
-Strict `unseen_ct_unseen_drug` evaluation across both **SciPlex3** (`split_drugs`, `split_drugs2`, `split_drugs3`) and **Tahoe-100M Cross-Plate** (`split_dual_f2`, 1,656 True Dual Zero-Shot groups).
+Strict `unseen_ct_unseen_drug` evaluation across both **SciPlex3** (`split_drugs`, `split_drugs2`, `split_drugs3`) and **Tahoe-100M Cross-Plate** (`split_dual_f2`, 1,656 True Dual Zero-Shot groups). `CellOT` and `scGen` are strictly **`N/A`** on unseen-drug splits because neither incorporates a chemical structure encoder.
 
 ## 1. SciPlex3 Dual Zero-Shot (3-Split Macro Avg, `unseen_ct_unseen_drug`)
 

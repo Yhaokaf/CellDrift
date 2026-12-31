@@ -31,9 +31,9 @@
 | gbm_matched | 0.8294 ± 0.0048 | 0.6014 ± 0.0140 | 0.6775 ± 0.0117 | 0.1056 ± 0.0037 | 0.4114 ± 0.0293 | 0.4753 ± 0.0096 |
 | gbm_all4 | 0.8110 ± 0.0030 | 0.4767 ± 0.0055 | 0.6334 ± 0.0031 | 0.1654 ± 0.0025 | 0.1212 ± 0.0071 | 0.5498 ± 0.0125 |
 
-## 4. Compute & Parameter Efficiency Across All 21 Splits (`seed=1327`)
+## 4. Compute & Parameter Efficiency Across All Applicable Splits (`seed=1327`)
 
-| Method | Splits | Median Params (M) | Median Train (s) | Total 21-Split Train (h) | Median Infer (s) |
+| Method | Splits | Median Params (M) | Median Train (s) | Total Train (h) | Median Infer (s) |
 |---|---:|---:|---:|---:|---:|
 | **CellDrift v2 (Full)** | 21 | 6.68 | 111 | 0.94 | 15.2 |
 | CellFlow (inverse PCA) | 21 | 71.81 | 2202 | 15.01 | 8.6 |
@@ -41,3 +41,5 @@
 | chemCPA (Lightning mean) | 21 | 4.43 | 7063 | 39.41 | 9.4 |
 | PRnet (SciPlex Gaussian) | 21 | 2.10 | 1077 | 11.28 | 13.2 |
 | Squidiff (PCA DDIM-50) | 21 | 53.78 | 383 | 2.38 | 214.2 |
+| CellOT (AE-50 ICNN) | 16 | 19.71 | 7113 | 33.16 | 11.1 |
+| scGen (official VAE) | 16 | 9.53 | 2606 | 13.85 | 13.6 |

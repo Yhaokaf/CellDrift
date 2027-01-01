@@ -140,17 +140,6 @@ def main():
     model.module.to(ctx.device)
     model.module.eval()
 
-    if args.save_ckpt:
-        torch.save(
-            dict(
-                state_dict=model.module.state_dict(),
-                init_params=model.init_params_,
-                epochs_completed=epochs_done,
-                split_info=ctx.split_info,
-            ),
-            out.with_suffix(".pt"),
-        )
-
     # Pre-encode strict training cells ONCE in eval mode (exact same deterministic qz_m as SCGEN.predict)
     Z_train = model.get_latent_representation(train_adata, batch_size=args.pred_batch_size)
     tr_conds = train_adata.obs["_scgen_cond"].to_numpy()
@@ -176,6 +165,18 @@ def main():
         latent_ctrl = Z_train[ctrl_bal[cd_ind]].mean(axis=0)
         latent_stim = Z_train[stim_bal[stim_ind]].mean(axis=0)
         deltas[(d, v)] = (latent_stim - latent_ctrl).astype(np.float32)
+
+    if args.save_ckpt:
+        torch.save(
+            dict(
+                state_dict=model.module.state_dict(),
+                init_params=model.init_params_,
+                deltas=deltas,
+                epochs_completed=epochs_done,
+                split_info=ctx.split_info,
+            ),
+            out.with_suffix(".pt"),
+        )
 
     @torch.no_grad()
     def predict(X, FM, drug, dose, ct):

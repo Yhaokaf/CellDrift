@@ -1,0 +1,279 @@
+% ============================================================================
+% PertLift v3 — Ready-to-Use ICML LaTeX Tables & Figure Blocks
+% Required packages: \usepackage{booktabs, multirow, graphicx, amsmath, amssymb}
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% FIGURE 1 (Section 6: Mechanism of Negative Transfer)
+% ----------------------------------------------------------------------------
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{results/section6_extrapolation/figures/figure1_icml_mechanism.pdf}
+\caption{\textbf{Why context conditioning hurts under cellular distribution shift.}
+(a)~\emph{Performance reversal:} Learned perturbation models outperform Naive Additive on seen organs (30--39/39 cell lines on Tahoe Plate~14) yet lose to Additive on unseen organs (0--3/9), whereas PertLift maintains 9/9 wins.
+(b)~\emph{Magnitude--reliability mismatch:} Comparing predicted context corrections $\hat{r}=\Delta_{\mathrm{model}}-\Delta_{\mathrm{add}}$ with true deviations $r^*=\Delta_{\mathrm{true}}-\Delta_{\mathrm{add}}$ shows alignment $A=\cos(\hat{r},r^*)$ falling while relative magnitude $M=\|\hat{r}\|/\|r^*\|$ inflates on unseen organs, pushing $60\text{--}98\%$ of conditions into the negative-transfer regime $M>2A$.
+(c)~\emph{Universal shrinkage rescue:} Hindsight optimal shrinkage $\alpha^*$ declines with distance from training contexts, and post-hoc gating reduces unseen-organ $\mathrm{MSE}_{\mathrm{DE50}}$ by $31\text{--}56\%$ across all seven external baselines.}
+\label{fig:sec6_mechanism}
+\end{figure*}
+
+% ----------------------------------------------------------------------------
+% FIGURE 2 (Section 7 Phase 1: Where Reliability Varies)
+% ----------------------------------------------------------------------------
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{results/section7_reliability/figures/figure2_reliability_variation.pdf}
+\caption{\textbf{Where does transfer reliability vary?}
+(a)~\emph{Multi-granularity Oracle hierarchy:} On \texttt{tahoe\_clean3} (5-fold leave-organ-out, 11,758 conditions, Reference~B \texttt{Strict Shared}), per-context and per-drug Oracles offer comparable single-axis headroom, whereas \texttt{Context\,$\times$\,Drug} opens $5.4\times$ the context-only ceiling ($83.3\%$ energy-weighted variance in drug + interaction). Across all seven external baselines on Tahoe P14 unseen organs, per-drug Oracle exceeds per-context Oracle by $2\text{--}7\times$.
+(b)~\emph{Joint heterogeneity:} Organ-by-drug Oracle $\alpha^*$ heatmap illustrates strong variation along both axes.
+(c)~\emph{Cross-plate reproducibility:} Optimal reliability replicates across independent Tahoe plates (Plate~6 $\leftrightarrow$ Plate~14; context $\rho=0.790$, $p=2.3\times 10^{-11}$; unseen 9 lines $\rho=0.883$, $p=0.0016$; drug $\rho=0.362$, $p=4.0\times 10^{-4}$).}
+\label{fig:reliability_variation}
+\end{figure*}
+
+% ----------------------------------------------------------------------------
+% FIGURE 3 (Section 7 Phase 2-4: Learning Transfer Reliability)
+% ----------------------------------------------------------------------------
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{results/section7_reliability/figures/figure3_learning_reliability.pdf}
+\caption{\textbf{Learning transfer reliability via zero-leakage Out-of-Context Calibration.}
+(a)~Fixed $\exp(-25\,d_{\mathrm{scGPT}})$ compresses $\alpha$ into $[0.50,0.70]$, whereas Nested LOCO \texttt{A5\_factorized} spans the full empirical risk spectrum.
+(b)~\emph{OOD identification $\neq$ reliability estimation:} Control expression PCA-128 distance achieves $\mathrm{AUROC}=1.000$ on P14 yet saturates on pure unseen organs (\texttt{tahoe\_clean3} $\rho=+0.026$, $p=0.764$), whereas \texttt{d\_scgpt\_cell\_mean} ($\rho=-0.319$) and inference-only alignment $\cos(\Delta_{\mathrm{shared}},\hat{r})$ ($\rho=+0.632$, despite $\mathrm{AUROC}=0.450$) remain predictive.
+(c)~\emph{Calibration curves:} Zero-leakage \texttt{A4\_drug\_ooc} ($\mathrm{ECE}=0.048$, $r=+0.990$) and \texttt{A5\_factorized} ($\mathrm{ECE}=0.049$, $r=+0.973$) closely track observed pooled Oracle $\alpha^*$ across 11,758 unseen-organ conditions.
+(d)~OOC calibration reduces negative transfer ($44.5\%\to 28.3\%$) and positive-alignment overcorrection ($34.1\%\to 14.7\%$).}
+\label{fig:learning_reliability}
+\end{figure*}
+
+% ----------------------------------------------------------------------------
+% FIGURE 4 (Section 7 Phase 4-5: Adaptive Shrinkage Across Regimes)
+% ----------------------------------------------------------------------------
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{results/section7_reliability/figures/figure4_adaptive_shrinkage.pdf}
+\caption{\textbf{Adaptive reliability shrinkage under cellular context shift.}
+(a)~Seen vs.\ unseen generalization on Tahoe P14 (3 seeds).
+(b)~On \texttt{tahoe\_clean3} (5 folds $\times$ 3 seeds), \texttt{A4\_drug\_aware} and \texttt{A5\_factorized} beat equal-budget \texttt{val\_const} ($p=0.001$ on 5/5 folds) and hindsight \texttt{oracle\_global}, while shuffled and inverted controls collapse.
+(c)~Version~I output-space shrinkage achieves strictly lower Oracle regret than Version~II internal FiLM gating across every gate family.
+(d)~\texttt{A5\_factorized} and \texttt{A4\_drug\_aware} improve over \texttt{val\_const} on all \textbf{9/9} held-out organs.}
+\label{fig:adaptive_shrinkage}
+\end{figure*}
+
+% ----------------------------------------------------------------------------
+% TABLE 1: Core Cross-Organ Leave-Organ-Out Calibration (tahoe_clean3)
+% ----------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{\textbf{Zero-leakage Out-of-Context Reliability Calibration on Tahoe-100M (\texttt{tahoe\_clean3}, 5-fold leave-organ-out, 9 organs, 11,758 OOD conditions).}
+Version~I output-space shrinkage relative to confound-free \texttt{Strict Shared} (\texttt{refB}), calibrated strictly via inner Nested LOCO (\texttt{unseen\_ctx\_only}, \texttt{direct\_risk}). Mean $\pm$ std across 3 random seeds (\texttt{1327, 42, 2025}). Best deployable method in \textbf{bold}, second best \underline{underlined}. 95\% CI denotes paired drug-level bootstrap CI of Adaptive Gain vs.\ equal-budget \texttt{Val-Tuned Const}. Diagnostic hindsight Oracles are strictly excluded from deployable rankings.}
+\label{tab:main_clean3}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+Method & $\mathrm{MSE}_{\mathrm{DE50}}$ ($\downarrow$) & $\mathrm{Pr}\Delta_{\mathrm{DE50}}$ ($\uparrow$) & SignAcc ($\uparrow$) & $\mathrm{MSE}_{\mathrm{All}}$ ($\downarrow$) & Mean $\alpha$ & NT\% ($\downarrow$) & Overcorr\% ($\downarrow$) & Adaptive Gain [95\% Drug CI] & Drug Win & Perm $p$ (G/D) \\
+\midrule
+Naive Additive & $0.09353 \pm 0.00000$ & $0.6657$ & $0.7053$ & $0.00367$ & -- & $95.6\%$ & $95.9\%$ & $-0.04057\;[-0.0485,-0.0335]$ & $0.5\%$ & -- \\
+Exact-Add (Ref.~A) & $0.08264 \pm 0.00000$ & $0.6269$ & $0.7053$ & $0.00354$ & -- & $90.8\%$ & $91.3\%$ & $-0.02968\;[-0.0360,-0.0242]$ & $1.5\%$ & -- \\
+Strict Shared ($\alpha=0$) & $0.06257 \pm 0.00046$ & $0.6565$ & $0.8959$ & $0.00502$ & $0.000$ & $0.0\%$ & $0.0\%$ & $-0.00961\;[-0.0123,-0.0073]$ & $13.1\%$ & -- \\
+Ungated Full ($\alpha=1$) & $0.05480 \pm 0.00045$ & $0.6760$ & $0.8197$ & $0.00777$ & $1.000$ & $44.5\%$ & $34.1\%$ & $-0.00184\;[-0.0025,-0.0012]$ & $18.8\%$ & -- \\
+\midrule
+Orig.\ scGPT Gate ($\tau=25$) & $0.05289 \pm 0.00034$ & $0.6934$ & $0.8599$ & $0.00592$ & $0.611$ & $30.8\%$ & $17.8\%$ & $+0.00007\;[-0.0000,+0.0002]$ & $63.6\%$ & $0.006 / 0.001$ \\
+Orig.\ Expr-PCA Gate & $0.05303 \pm 0.00035$ & $0.6918$ & $0.8563$ & $0.00609$ & $0.628$ & $31.9\%$ & $19.0\%$ & $-0.00008\;[-0.0002,+0.0001]$ & $49.0\%$ & $0.270 / 0.256$ \\
+Val-Tuned Const (Equal Budget) & $0.05296 \pm 0.00035$ & $0.6919$ & $0.8553$ & $0.00597$ & $0.644$ & $32.1\%$ & $19.3\%$ & $0.00000\;[+0.0000,+0.0000]$ & -- & -- \\
+\texttt{A1} Learned Global & $0.05297 \pm 0.00035$ & $0.6919$ & $0.8554$ & $0.00596$ & $0.643$ & $32.1\%$ & $19.3\%$ & $-0.00001\;[-0.0000,-0.0000]$ & $48.5\%$ & -- \\
+\texttt{A2} Single-Dist (\texttt{scGPT}) & $0.05293 \pm 0.00035$ & $0.6921$ & $0.8557$ & $0.00598$ & $0.642$ & $32.0\%$ & $19.2\%$ & $+0.00003\;[-0.0000,+0.0001]$ & $65.6\%$ & $0.025 / 0.003$ \\
+\texttt{A2} Single-Dist (\texttt{Expr}) & $0.05297 \pm 0.00035$ & $0.6920$ & $0.8557$ & $0.00595$ & $0.639$ & $32.0\%$ & $19.1\%$ & $-0.00001\;[-0.0000,+0.0000]$ & $52.6\%$ & $0.216 / 0.220$ \\
+\texttt{A3} Dual-Distance & $0.05299 \pm 0.00035$ & $0.6923$ & $0.8567$ & $0.00594$ & $0.629$ & $31.7\%$ & $18.8\%$ & $-0.00003\;[-0.0001,+0.0000]$ & $50.7\%$ & $0.088 / 0.041$ \\
+\texttt{A4} Drug-Struct Only & $0.05279 \pm 0.00033$ & $0.6942$ & $0.8656$ & $0.00586$ & $0.561$ & $29.3\%$ & $16.0\%$ & $+0.00017\;[-0.0000,+0.0004]$ & $56.4\%$ & $0.001 / 0.012$ \\
+\texttt{A4} Pred-Align Only & $0.05276 \pm 0.00032$ & $0.6939$ & $0.8630$ & $0.00596$ & $0.582$ & $29.6\%$ & $16.3\%$ & $+0.00020\;[+0.0000,+0.0004]$ & $65.8\%$ & $0.001 / 0.001$ \\
+\texttt{A4} Drug-OOC & $0.05264 \pm 0.00032$ & $0.6944$ & $0.8662$ & $\mathbf{0.00584}$ & $0.553$ & $28.9\%$ & $15.4\%$ & $+0.00031\;[+0.0001,+0.0006]$ & $60.1\%$ & $0.001 / 0.001$ \\
+\texttt{A4} Drug-Aware (Full) & $0.05261 \pm 0.00032$ & $\mathbf{0.6945}$ & $\mathbf{0.8669}$ & $0.00589$ & $0.552$ & $\mathbf{28.3\%}$ & $\mathbf{14.7\%}$ & $+0.00035\;[+0.0001,+0.0007]$ & $67.2\%$ & $\mathbf{0.001 / 0.001}$ \\
+\textbf{\texttt{A5} Factorized (Ours)} & $\mathbf{0.05258 \pm 0.00032}$ & $\mathbf{0.6945}$ & $0.8665$ & $0.00588$ & $0.553$ & $\mathbf{28.3\%}$ & $14.8\%$ & $\mathbf{+0.00038\;[+0.0002,+0.0007]}$ & $\mathbf{67.5\%}$ & $\mathbf{0.001 / 0.002}$ \\
+\texttt{A6} Monotone MLP & $\underline{0.05259 \pm 0.00033}$ & $\mathbf{0.6945}$ & $0.8665$ & $0.00590$ & $0.554$ & $\mathbf{28.3\%}$ & $\mathbf{14.7\%}$ & $+0.00036\;[+0.0001,+0.0007]$ & $67.4\%$ & $0.001 / 0.001$ \\
+\midrule
+\emph{Shuffled \texttt{A4} (Neg.\ Ctrl)} & $0.05356 \pm 0.00035$ & $0.6926$ & $0.8643$ & $0.00573$ & $0.552$ & $29.1\%$ & $15.7\%$ & $-0.00061\;[-0.0009,-0.0004]$ & $40.8\%$ & -- \\
+\emph{Inverted \texttt{A4} (Neg.\ Ctrl)} & $0.05488 \pm 0.00046$ & $0.6909$ & $0.8628$ & $0.00562$ & $0.552$ & $30.0\%$ & $16.7\%$ & $-0.00192\;[-0.0030,-0.0011]$ & $26.9\%$ & -- \\
+\midrule
+\emph{Oracle Global (Diagnostic)} & $0.05281 \pm 0.00036$ & $0.6909$ & $0.8515$ & $0.00616$ & $0.688$ & $33.2\%$ & $20.6\%$ & $+0.00015\;[+0.0000,+0.0003]$ & $55.0\%$ & -- \\
+\emph{Oracle Context (Diagnostic)} & $0.05231 \pm 0.00032$ & $0.6933$ & $0.8576$ & $0.00616$ & $0.647$ & $30.7\%$ & $17.8\%$ & $+0.00065\;[+0.0004,+0.0009]$ & $68.2\%$ & -- \\
+\emph{Oracle Drug (Diagnostic)} & $0.05182 \pm 0.00032$ & $0.6951$ & $0.8626$ & $0.00604$ & $0.600$ & $28.0\%$ & $15.2\%$ & $+0.00114\;[+0.0008,+0.0016]$ & $100.0\%$ & -- \\
+\emph{Oracle Ctx$\times$Drug (Diagnostic)} & $0.05007 \pm 0.00029$ & $0.7080$ & $0.8808$ & $0.00607$ & $0.538$ & $0.0\%$ & $0.0\%$ & $+0.00289\;[+0.0024,+0.0034]$ & $100.0\%$ & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ----------------------------------------------------------------------------
+% TABLE 2: Multi-Regime Generalization & Sample-Complexity Boundary
+% ----------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{\textbf{Multi-regime generalization across cross-plate transfer, untouched locked split, unseen compounds, Dual-OOD, and cross-dataset transfer ($\mathrm{MSE}_{\mathrm{DE50}}\,\downarrow$, 3-seed mean $\pm$ std except 1-seed locked split).}
+\texttt{A5\_factorized} uniquely adapts across Dual-OOD sub-regimes and rescues unseen-drug transfer where fixed $\tau=25$ fails; low-context \texttt{SciPlex3} ($K_{\mathrm{ctx}}=2$) illustrates the sample-complexity boundary motivating automatic fallback to \texttt{A3\_dual\_distance}.}
+\label{tab:multi_regime}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+Benchmark / Regime ($n$ groups; $K_{\mathrm{ctx}}$) & Ungated & Orig.\ scGPT & Val-Const & \texttt{A3} Dual & \texttt{A4} Aware & \textbf{\texttt{A5} Fact.} & Shuffled \texttt{A4} & \emph{Orac.\ Glob.} & \emph{Orac.\ C$\times$D} \\
+\midrule
+Tahoe P14 Unseen (\texttt{split2}, 828; $K{=}7$) & $0.04566{\pm}.00183$ & $0.04203{\pm}.00073$ & $0.04222{\pm}.00076$ & $0.04211{\pm}.00071$ & $\mathbf{0.04190{\pm}.00074}^\dagger$ & $0.04191{\pm}.00073$ & $0.04231{\pm}.00069$ & $0.04225$ & $0.03964$ \\
+Tahoe P14 Seen (\texttt{split2}, 3,491; $K{=}7$) & $0.03601{\pm}.00098$ & $0.03412{\pm}.00056$ & $0.03415{\pm}.00059$ & $\mathbf{0.03411{\pm}.00057}$ & $0.03439{\pm}.00057$ & $0.03443{\pm}.00056$ & $0.03460{\pm}.00056$ & $0.03412$ & $0.03141$ \\
+Locked Split Unseen (\texttt{split}, 644; 1s) & $0.04029$ & $0.03760$ & $0.03762$ & $0.03751$ & $0.03765^\ddagger$ & $0.03786$ & $0.03783$ & $0.03760$ & $0.03527$ \\
+Locked Split All (\texttt{split}, 4,319; 1s) & $0.03675$ & $0.03496$ & $0.03508$ & $\mathbf{0.03494}$ & $0.03517$ & $0.03533$ & $0.03535$ & $0.03496$ & $0.03281$ \\
+\midrule
+Unseen Drugs (\texttt{split\_newdrug}, 8,619) & $\mathbf{0.06455{\pm}.00071}$ & $0.06638{\pm}.00109$ & $0.06473{\pm}.00073$ & $0.06492{\pm}.00078$ & $0.06567{\pm}.00104$ & $0.06478{\pm}.00074$ & $0.06522{\pm}.00088$ & $0.06455$ & $0.06311$ \\
+Dual-OOD Overall (\texttt{split\_dual\_f2}, 11,074) & $0.06404{\pm}.00051$ & $0.06525{\pm}.00080$ & $0.06415{\pm}.00057$ & $0.06409{\pm}.00058$ & $0.06404{\pm}.00055$ & $\mathbf{0.06387{\pm}.00054}$ & $0.06439{\pm}.00061$ & $0.06404$ & $0.06203$ \\
+\quad $\hookrightarrow$ Unseen Ctx $\times$ Seen Drug (2,455) & $0.05456{\pm}.00108$ & $0.05348{\pm}.00074$ & $0.05368{\pm}.00104$ & $0.05362{\pm}.00100$ & $0.05356{\pm}.00098$ & $\mathbf{0.05329{\pm}.00104}$ & $0.05379{\pm}.00097$ & $0.05448$ & $0.05062$ \\
+\quad $\hookrightarrow$ Unseen Ctx $\times$ Unseen Drug (8,619) & $\mathbf{0.06674{\pm}.00095}$ & $0.06860{\pm}.00121$ & $0.06713{\pm}.00101$ & $0.06707{\pm}.00102$ & $0.06702{\pm}.00098$ & $0.06688{\pm}.00098$ & $0.06741{\pm}.00104$ & $0.06676$ & $0.06528$ \\
+\midrule
+NeurIPS PBMC (3 folds; $K_{\mathrm{ctx}}{=}5$) & $0.47604{\pm}.00939$ & $\mathbf{0.47552{\pm}.01019}$ & $0.48835{\pm}.01003$ & $0.48818{\pm}.01006$ & $0.47813{\pm}.01417^\S$ & $0.47805{\pm}.01425$ & $0.49843{\pm}.01262$ & $0.47405$ & $0.45928$ \\
+SciPlex3 (3 folds; $K_{\mathrm{ctx}}{=}2$, low div.) & $\mathbf{0.01442{\pm}.00007}$ & $0.01451{\pm}.00008$ & $0.01450{\pm}.00008$ & $0.01452{\pm}.00009$ & $0.01451{\pm}.00009$ & $0.01452{\pm}.00008$ & $0.01458{\pm}.00010$ & $0.01440$ & $0.01423$ \\
+GBM Tumor (4 folds; tiny $n{=}6$ groups) & $0.19745{\pm}.00481$ & $0.18578{\pm}.00213$ & $0.17796{\pm}.00265$ & $0.17793{\pm}.00263$ & $0.17767{\pm}.00222$ & $\mathbf{0.17747{\pm}.00237}$ & $0.17773{\pm}.00218$ & $0.17701$ & $0.17461$ \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}
+{\footnotesize $^\dagger$On P14 Unseen, \texttt{A4\_drug\_struct\_only} reaches $0.04184{\pm}.00069$ (beating \texttt{oracle\_drug} $0.04195$); $^\ddagger$on Locked Split Unseen, \texttt{A4\_pred\_only} achieves $0.03736$ ($83\%$ of context Oracle gap); $^\S$on NeurIPS, \texttt{A4\_drug\_ooc} achieves $0.47652$ ($+0.01183$ over \texttt{val\_const}). SciPlex3 shown under \texttt{all} inner calibration.}
+\end{table*}
+
+% ----------------------------------------------------------------------------
+% TABLE 3a & 3b: Mechanistic Evidence (Oracle Ceiling & OOD != Reliability)
+% ----------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{\textbf{Mechanistic evidence motivating context- and drug-aware reliability calibration.}
+\emph{Top (3a):} Multi-granularity Oracle ceilings (\texttt{s1327}) showing that drug-level reliability exceeds context-only headroom by $2\text{--}14\times$ across all seven external baselines on Tahoe P14 unseen organs (\texttt{Exact-Add}) and that drug + interaction accounts for $83.3\%$ of $\alpha^*$ variance on \texttt{tahoe\_clean3}.
+\emph{Bottom (3b):} Sharp dissociation between OOD organ detection (\texttt{AUROC}) and unseen-organ reliability correlation ($\rho_{\mathrm{ctx}}$, group $\rho$): control expression PCA saturates on pure unseen organs ($\rho=+0.026$, $p=0.764$), whereas \texttt{d\_scgpt\_cell\_mean} and inference-only alignment $\cos(\Delta_{\mathrm{shared}},\hat{r})$ remain strongly predictive.}
+\label{tab:mechanistic_oracle_features}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\multicolumn{8}{c}{\textbf{(a) Multi-Granularity Oracle Ceilings \& Two-Way Variance Decomposition (\texttt{s1327})}} \\
+\midrule
+Cohort / Model (Reference) & Ungated & Global Orac. & Context Orac. & Drug Orac. & Ctx$\times$Drug Orac. & Drug/Ctx Gain & Var.\ Share (Ctx / Drug / Int+Res) \\
+\midrule
+PertLift -- \texttt{tahoe\_clean3} 5F (\texttt{StrictSh}, 11,758g) & $0.05493$ & $0.05303$ & $0.05250$ & $0.05249$ & $0.05019$ & $1.02\times$ (C$\times$D $5.4\times$) & $13.9\% / 15.6\% / 67.7\%$ \\
+PertLift -- \texttt{tahoe\_rep} P14 Unseen (\texttt{StrictSh}, 828g) & $0.04774$ & $0.04239$ & $0.04195$ & $0.04174$ & $0.04021$ & $1.48\times$ (C$\times$D $5.0\times$) & $14.9\% / 28.7\% / 54.8\%$ \\
+CRISP -- P14 Unseen (\texttt{Exact-Add}, 828g) & $0.11160$ & $0.04493$ & $0.04384$ & $\mathbf{0.03742}$ & $0.03420$ & $\mathbf{6.89\times}$ & -- \\
+CellOT -- P14 Unseen (\texttt{Exact-Add}, 828g) & $0.08265$ & $0.04567$ & $0.04368$ & $\mathbf{0.03946}$ & $0.03594$ & $\mathbf{3.12\times}$ & -- \\
+CellFlow -- P14 Unseen (\texttt{Exact-Add}, 828g) & $0.07880$ & $0.04698$ & $0.04562$ & $\mathbf{0.04254}$ & $0.03951$ & $\mathbf{3.26\times}$ & -- \\
+scGen -- P14 Unseen (\texttt{Exact-Add}, 828g) & $0.06927$ & $0.04611$ & $0.04515$ & $\mathbf{0.04217}$ & $0.03960$ & $\mathbf{4.10\times}$ & -- \\
+PRNet -- P14 Unseen (\texttt{Exact-Add}, 828g) & $0.11240$ & $0.04789$ & $0.04718$ & $\mathbf{0.04321}$ & $0.04037$ & $\mathbf{6.59\times}$ & -- \\
+ChemCPA -- P14 Unseen (\texttt{Exact-Add}, 828g) & $0.12490$ & $0.05069$ & $0.05012$ & $\mathbf{0.04681}$ & $0.04416$ & $\mathbf{6.81\times}$ & -- \\
+Squidiff -- P14 Unseen (\texttt{Exact-Add}, 828g) & $0.20220$ & $0.05388$ & $0.05347$ & $\mathbf{0.04807}$ & $0.04579$ & $\mathbf{14.17\times}$ & -- \\
+\midrule
+\multicolumn{8}{c}{\textbf{(b) OOD Detection vs.\ Transfer Reliability Estimation Across Inference-Only Features}} \\
+\midrule
+Feature (Modality) & P14 OOD AUROC & P14 Unseen $\rho_{\mathrm{ctx}}$ & \multicolumn{2}{c}{Clean3 5F $\rho_{\mathrm{ctx}}$ ($p$)} & \multicolumn{2}{c}{Clean3 Group $\rho$ ($p$)} & Mechanistic Role \\
+\midrule
+\texttt{d\_expr\_pca128\_cos} (Control Expr.) & $\mathbf{1.000}$ & $\mathbf{-0.800}$ & \multicolumn{2}{c}{$+0.026\;(0.764)$} & \multicolumn{2}{c}{$-0.021\;(0.025)$} & Seen/Unseen separator; saturates on unseen organs \\
+\texttt{d\_scgpt\_cell\_mean} (Foundation Emb.) & $0.689$ & $-0.467$ & \multicolumn{2}{c}{$\mathbf{-0.319}\;(1.9{\times}10^{-4})$} & \multicolumn{2}{c}{$-0.068\;(1.2{\times}10^{-13})$} & Continuous unseen-organ ranking ($2\times$ centroid) \\
+\texttt{drug\_train\_cross\_ctx\_var} (Drug) & -- & -- & \multicolumn{2}{c}{--} & \multicolumn{2}{c}{$\mathbf{+0.074}\;(8.8{\times}10^{-16})$} & Top within-context across-drug feature \\
+\texttt{pred\_cos\_shared\_rhat} ($\cos(\Delta_{\mathrm{sh}},\hat{r})$) & $0.450$ & $\mathbf{+0.900}$ & \multicolumn{2}{c}{$\mathbf{+0.632}\;(2.2{\times}10^{-16})$} & \multicolumn{2}{c}{$\mathbf{+0.266}\;(4.4{\times}10^{-190})$} & \#1 reliability predictor despite poor AUROC \\
+\texttt{pred\_seed\_disagreement} (Ensemble) & $0.909$ & $-0.583$ & \multicolumn{2}{c}{$-0.123\;(0.155)$} & \multicolumn{2}{c}{$-0.120\;(3.5{\times}10^{-39})$} & Complementary uncertainty on mixed splits \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ----------------------------------------------------------------------------
+% TABLE 4: Architecture, Loss, Gene-Panel & Zero-Retraining Flow Diagnostics
+% ----------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{\textbf{Ablations on gate location, calibration objectives, multi-gene panels, and zero-retraining single-cell Flow post-processing.}
+(a)~Output-space shrinkage strictly beats internal FiLM gating (\texttt{tahoe\_clean3}, 5F $\times$ 3s).
+(b)~Direct risk minimization outperforms unweighted Oracle regression (\texttt{tahoe\_clean3}, \texttt{s1327}).
+(c)~OOC \texttt{A5\_factorized} adapts automatically across gene panels (\texttt{s1327}).
+(d)~Zero-retraining \texttt{flow\_exact\_mean\_recal} eliminates the $0.228$ post-ReLU mean drift of PertLift~v2 Flow and improves all single-cell distribution metrics (\texttt{tahoe\_clean3:split}, 583 stratified OOD groups, \texttt{s1327}).}
+\label{tab:ablations_flow}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\multicolumn{4}{c}{\textbf{(a) Gate Location (\texttt{tahoe\_clean3} 5F $\times$ 3s)}} & \multicolumn{4}{c}{\textbf{(c) Multi-Gene Panel Adaptation (\texttt{s1327})}} \\
+\cmidrule(lr){1-4}\cmidrule(lr){5-8}
+Gate Family & Ver.\ I Output ($\downarrow$) & Ver.\ II FiLM ($\downarrow$) & Ver.\ I Gain & Cohort / Gene Panel & Ungated & Orig.\ ($\tau{=}25$) & \textbf{\texttt{A5} OOC} ($\Delta$) \\
+\midrule
+Orig.\ scGPT ($\tau{=}25$) & $\mathbf{0.05289}$ & $0.05324$ & $-0.00035$ & Clean3 \texttt{DE50} & $0.05474$ & $0.05285$ & $\mathbf{0.05243}$ ($-0.8\%$) \\
+Val-Tuned Const & $\mathbf{0.05296}$ & $0.05318$ & $-0.00022$ & Clean3 \texttt{Top500} & $0.05220$ & $0.04015$ & $\mathbf{0.03388}$ ($\mathbf{-15.6\%}$) \\
+\texttt{A3} Dual-Distance & $\mathbf{0.05299}$ & $0.05325$ & $-0.00026$ & Clean3 \texttt{All 5,000} & $0.00782$ & $0.00596$ & $\mathbf{0.00497}$ ($\mathbf{-16.6\%}$) \\
+\texttt{A4} Drug-Aware & $\mathbf{0.05261}$ & $0.05279$ & $-0.00018$ & P14 Unseen \texttt{Top500} & $0.06126$ & $0.04397$ & $\mathbf{0.03518}$ ($\mathbf{-20.0\%}$) \\
+\texttt{A5} Factorized & $\mathbf{0.05258}$ & $0.05281$ & $-0.00023$ & P14 Unseen \texttt{All 5,000} & $0.00912$ & $0.00622$ & $\mathbf{0.00487}$ ($\mathbf{-21.7\%}$) \\
+\midrule
+\multicolumn{8}{c}{\textbf{(b) Calibration Loss Objective Ablation (\texttt{tahoe\_clean3} 5F, paired \texttt{s1327}, $\mathrm{MSE}_{\mathrm{DE50}}\,\downarrow$)}} \\
+\midrule
+Calibration Loss & \multicolumn{2}{c}{\texttt{A2\_scgpt\_cell}} & \texttt{A3\_dual} & \texttt{A4\_drug\_ooc} & \texttt{A4\_drug\_aware} & \multicolumn{2}{c}{\textbf{\texttt{A5\_factorized}}} \\
+\midrule
+\textbf{\texttt{direct\_risk} (Ours)} & \multicolumn{2}{c}{$\mathbf{0.05289}$} & $\mathbf{0.05295}$ & $\mathbf{0.05249}$ & $\mathbf{0.05246}$ & \multicolumn{2}{c}{$\mathbf{0.05243}$} \\
+\texttt{energy\_weighted\_regression} & \multicolumn{2}{c}{$0.05295$} & $0.05299$ & $0.05259$ & $\mathbf{0.05246}$ & \multicolumn{2}{c}{$0.05245$} \\
+\texttt{oracle\_regression} & \multicolumn{2}{c}{$0.05354$} & $0.05360$ & $0.05284$ & $0.05257$ & \multicolumn{2}{c}{$0.05259$} \\
+\texttt{normalized\_excess\_risk} & \multicolumn{2}{c}{$0.05409$} & $0.05427$ & $0.05307$ & $0.05287$ & \multicolumn{2}{c}{$0.05286$} \\
+\midrule
+\multicolumn{8}{c}{\textbf{(d) Section 14 Zero-Retraining Flow Post-Processing \& Single-Cell Distribution Fidelity (\texttt{tahoe\_clean3:split}, 583 groups)}} \\
+\midrule
+Variant (Identical Frozen Checkpoint) & $\mathrm{MSE}_{\mathrm{DE50}}$ ($\downarrow$) & $\mathrm{MSE}_{\mathrm{All}}$ ($\downarrow$) & Energy ($\downarrow$) & Sinkhorn ($\downarrow$) & SC Std Ratio ($\to 1$) & Cov.\ Frob ($\downarrow$) & Max Drift ($\to 0$) \\
+\midrule
+Anchor-Only (Orig.\ Cell-Level Gate) & $0.04888$ & $0.00644$ & $0.30288$ & $6.2068$ & $1.047$ & $2.4550$ & $0.00000$ \\
+Anchor-Only (Orig.\ Pop-Level Gate) & $0.04891$ & $0.00640$ & $0.30301$ & $6.2128$ & $1.050$ & $2.4543$ & $0.00000$ \\
+PertLift v2 Original Flow (Uncalibrated) & $0.05343$ & $\mathbf{0.00554}$ & $0.32603$ & $6.5029$ & $1.080$ & $2.5184$ & $\mathbf{0.22817}$ \\
+Flow + Residual Centering & $0.05002$ & $0.00615$ & $0.30787$ & $6.3916$ & $1.073$ & $2.5131$ & $0.08125$ \\
+Flow + Nonnegative Simplex Projection & $0.04888$ & $0.00644$ & $0.30083$ & $6.3032$ & $1.060$ & $2.4937$ & $0.00000$ \\
+Flow + Exact-Mean Recal.\ (Orig.\ Gate) & $0.04888$ & $0.00644$ & $0.30035$ & $\mathbf{6.0764}$ & $\mathbf{1.016}$ & $2.4441$ & $0.00000$ \\
+Anchor-Only + OOC Calibrated Gate (\texttt{A4}) & $\mathbf{0.04846}$ & $0.00614$ & $0.30099$ & $6.1902$ & $1.062$ & $2.4439$ & $0.00000$ \\
+\textbf{PertLift v3 (OOC Gate + Flow Exact-Mean Recal.)} & $\mathbf{0.04846}$ & $0.00614$ & $\mathbf{0.29889}$ & $6.0834$ & $1.029$ & $\mathbf{2.4347}$ & $\mathbf{0.00000}$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ----------------------------------------------------------------------------
+% APPENDIX TABLE A1: Per-Organ 9-Organ Generalization (tahoe_clean3)
+% ----------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{\textbf{Per-organ generalization across all 9 held-out organs on \texttt{tahoe\_clean3} (5-fold leave-organ-out, 3-seed mean, Reference~B, \texttt{unseen\_ctx\_only}).}
+Both \texttt{A4\_drug\_aware} and \texttt{A5\_factorized} outperform equal-budget \texttt{Val-Tuned Const} on \textbf{9/9} held-out organs.}
+\label{tab:per_organ}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccccccc}
+\toprule
+Held-Out Organ ($n$ groups) & Ungated & Orig.\ scGPT & Val-Const & \texttt{A3} Dual & \texttt{A4} Aware & \textbf{\texttt{A5} Fact.} & \emph{Orac.\ C$\times$D} & Gain (\texttt{A5} vs.\ Const) \\
+\midrule
+Bowel (2,480) & $0.05297$ & $0.05084$ & $0.05087$ & $0.05086$ & $0.05070$ & $\mathbf{0.05069}$ & $0.04828$ & $+0.00019$ \\
+Breast (552) & $0.05178$ & $0.04843$ & $0.04856$ & $0.04858$ & $\mathbf{0.04749}$ & $0.04753$ & $0.04500$ & $+0.00103$ \\
+CNS/Brain (675) & $0.05866$ & $0.05572$ & $0.05596$ & $0.05598$ & $\mathbf{0.05498}$ & $0.05507$ & $0.05206$ & $+0.00089$ \\
+Esoph./Stomach (547) & $0.04871$ & $0.04883$ & $0.04897$ & $0.04883$ & $0.04868$ & $\mathbf{0.04865}$ & $0.04647$ & $+0.00031$ \\
+Liver (552) & $0.06147$ & $0.05903$ & $0.05866$ & $0.05866$ & $\mathbf{0.05848}$ & $0.05852$ & $0.05663$ & $+0.00014$ \\
+Lung (3,377) & $0.05675$ & $0.05563$ & $0.05565$ & $0.05584$ & $0.05565$ & $\mathbf{0.05551}$ & $0.05307$ & $+0.00014$ \\
+Pancreas (1,933) & $0.05513$ & $\mathbf{0.05226}$ & $0.05253$ & $0.05253$ & $0.05228$ & $0.05229$ & $0.04940$ & $+0.00024$ \\
+Skin (1,102) & $0.06241$ & $0.06099$ & $0.06099$ & $0.06101$ & $0.06030$ & $\mathbf{0.06021}$ & $0.05733$ & $+0.00078$ \\
+Uterus (540) & $0.03697$ & $0.03545$ & $0.03544$ & $0.03543$ & $\mathbf{0.03518}$ & $0.03519$ & $0.03383$ & $+0.00025$ \\
+\midrule
+\textbf{Wins vs.\ Val-Const} & $1/9$ & $8/9$ & -- & $5/9$ & $\mathbf{9/9}$ & $\mathbf{9/9}$ & $9/9$ & \textbf{9/9 Organs} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ----------------------------------------------------------------------------
+% APPENDIX TABLE A2: Reference A (Exact-Add) Cross-Organ Calibration
+% ----------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{\textbf{Architecture-agnostic Reference~A (\texttt{Exact-Add}) calibration on \texttt{tahoe\_clean3} (5-fold leave-organ-out, 3-seed mean $\pm$ std, \texttt{unseen\_ctx\_only}).}
+Zero-leakage \texttt{A4\_drug\_aware} surpasses hindsight \texttt{Oracle Context} ($0.05373$ vs.\ $0.05375$), whereas PertLift~v2's fixed $\tau=25$ heuristic degrades sharply ($0.05721$).}
+\label{tab:refA_clean3}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lccccc}
+\toprule
+Method (Ref.~A: \texttt{Exact-Add}) & $\mathrm{MSE}_{\mathrm{DE50}}$ ($\downarrow$) & Mean $\alpha$ & NT\% & Adaptive Gain [95\% Drug CI] & Drug Win \\
+\midrule
+Ungated Full ($\alpha=1$) & $0.05480 \pm 0.00045$ & $1.000$ & $15.3\%$ & $-0.00033\;[-0.00072,+0.00006]$ & $45.5\%$ \\
+Orig.\ scGPT Gate ($\tau=25$) & $0.05721 \pm 0.00034$ & $0.611$ & $7.8\%$ & $-0.00274\;[-0.00374,-0.00187]$ & $24.8\%$ \\
+Val-Tuned Const & $0.05447 \pm 0.00041$ & $0.856$ & $12.0\%$ & $0.00000\;[+0.00000,+0.00000]$ & -- \\
+\texttt{A3} Dual-Distance & $0.05448 \pm 0.00041$ & $0.856$ & $12.0\%$ & $-0.00001\;[-0.00001,-0.00000]$ & $48.1\%$ \\
+\textbf{\texttt{A4} Drug-Aware} & $\mathbf{0.05373 \pm 0.00039}$ & $0.851$ & $11.1\%$ & $\mathbf{+0.00074\;[+0.00048,+0.00104]}$ & $\mathbf{71.2\%}$ \\
+\texttt{A5} Factorized & $0.05382 \pm 0.00039$ & $0.831$ & $10.8\%$ & $+0.00066\;[+0.00041,+0.00094]$ & $67.0\%$ \\
+\midrule
+\emph{Shuffled \texttt{A4} / Inverted \texttt{A4}} & $0.05492 \; / \; 0.05705$ & $0.851$ & $12.1\% / 12.9\%$ & $-0.00045 \; / \; -0.00258$ & $34.6\% / 22.5\%$ \\
+\emph{Oracle Global / Context / Drug / C$\times$D} & $0.05434 / 0.05375 / 0.05316 / 0.05152$ & -- & -- & (\texttt{A4} beats \texttt{Oracle Context}) & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}

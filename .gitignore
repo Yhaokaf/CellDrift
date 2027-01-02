@@ -36,6 +36,7 @@ tex_write/
 !results/baselines_native/plan_a_ablations/*.csv
 !results/baselines_native/specialized/**/*.csv
 !results/section6_extrapolation/**/*.csv
+!results/section7_reliability/**/*.csv
 results/k562_drug_screening/gsea_csv/
 results/k562_drug_screening/preds/
 *_per_group.csv

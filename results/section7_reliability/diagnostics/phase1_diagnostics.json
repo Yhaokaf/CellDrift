@@ -1,0 +1,92 @@
+{
+  "subspace_oracle_diagnostic": {
+    "tahoe_rep_p14_refA": {
+      "mse_ref_all": 0.003169117659924423,
+      "mse_full_all": 0.00858057046305689,
+      "mse_scalar_global_all": 0.0031511288124458116,
+      "mse_subspace_global_all": 0.0031486960315349048,
+      "mse_scalar_cd_all": 0.003086736590065003,
+      "mse_subspace_cd_all": 0.0030195484991831674,
+      "n_blocks": 5,
+      "block_global_alphas": [
+        0.0397,
+        0.0396,
+        0.0115,
+        0.0508,
+        0.0702
+      ]
+    },
+    "tahoe_rep_p14_refB": {
+      "mse_ref_all": 0.004809180703429799,
+      "mse_full_all": 0.008580570463074255,
+      "mse_scalar_global_all": 0.0048050093434817915,
+      "mse_subspace_global_all": 0.004797607112539553,
+      "mse_scalar_cd_all": 0.0047774694719428835,
+      "mse_subspace_cd_all": 0.004704089700881731,
+      "n_blocks": 5,
+      "block_global_alphas": [
+        0.1439,
+        0.0,
+        0.0,
+        0.0,
+        0.0375
+      ]
+    }
+  },
+  "cross_plate_consistency": {
+    "unseen9_p6_vs_p14_refA": {
+      "n_matched_groups": 828,
+      "n_lines": 9,
+      "n_drugs": 92,
+      "spearman_context_alpha": 0.6701989754294366,
+      "p_context_alpha": 0.04822931198294197,
+      "spearman_drug_alpha": 0.44053992582222784,
+      "p_drug_alpha": 1.1093569647562828e-05,
+      "spearman_group_alpha": 0.274423237792353,
+      "p_group_alpha": 9.025269064882836e-16,
+      "p14_mse_ungated": 0.047743465172338656,
+      "p14_mse_using_p6_global_alpha": 0.04668027077195549,
+      "p14_mse_using_p6_context_alpha": 0.046247424333357434,
+      "p14_mse_using_p6_drug_alpha": 0.04540722006321286,
+      "p14_mse_using_p6_cd_alpha": 0.04509899300856266
+    },
+    "unseen9_p6_vs_p14_refB": {
+      "n_matched_groups": 828,
+      "n_lines": 9,
+      "n_drugs": 92,
+      "spearman_context_alpha": 0.8833333333333333,
+      "p_context_alpha": 0.0015905004234978686,
+      "spearman_drug_alpha": 0.30488241890155166,
+      "p_drug_alpha": 0.003126267319859846,
+      "spearman_group_alpha": 0.26774465980338846,
+      "p_group_alpha": 4.643157756181683e-15,
+      "p14_mse_ungated": 0.047743465268264396,
+      "p14_mse_using_p6_global_alpha": 0.04293217256270953,
+      "p14_mse_using_p6_context_alpha": 0.042430882870754215,
+      "p14_mse_using_p6_drug_alpha": 0.0429066940097696,
+      "p14_mse_using_p6_cd_alpha": 0.04275648201156864
+    },
+    "all48_p14pred_p6truth_vs_p14truth_refA": {
+      "n_matched_groups": 4256,
+      "n_lines": 48,
+      "n_drugs": 92,
+      "spearman_context_alpha": 0.6931929255920679,
+      "p_context_alpha": 4.744545382708135e-08,
+      "spearman_drug_alpha": 0.5057897366654841,
+      "p_drug_alpha": 2.705586990463389e-07,
+      "spearman_group_alpha": 0.4159141348888052,
+      "p_group_alpha": 1.0458803399433328e-177
+    },
+    "all48_p14pred_p6truth_vs_p14truth_refB": {
+      "n_matched_groups": 4256,
+      "n_lines": 48,
+      "n_drugs": 92,
+      "spearman_context_alpha": 0.7904906643508466,
+      "p_context_alpha": 2.3499632069463148e-11,
+      "spearman_drug_alpha": 0.36169720882203343,
+      "p_drug_alpha": 0.00039623442421215155,
+      "spearman_group_alpha": 0.3675711202280495,
+      "p_group_alpha": 2.747122750013372e-136
+    }
+  }
+}
